@@ -1,38 +1,48 @@
-import type { Metadata } from "next";
-import { Urbanist } from "next/font/google";
-import "../globals.css";
-import { Providers } from "@/libs/providers";
+import type { Metadata, Viewport } from "next";
+import { Inter } from "next/font/google";
+import "./globals.css";
+import "./shared-ui.css";
+import { site } from "@/lib/site";
+import { AuthProvider } from "@/components/auth/AuthProvider";
 
-const urbanist = Urbanist({
+const inter = Inter({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  variable: "--font-inter",
+  display: "swap",
 });
 
+export const viewport: Viewport = {
+  themeColor: "#1f6a4a",
+  width: "device-width",
+  initialScale: 1,
+  colorScheme: "light",
+};
+
 export const metadata: Metadata = {
-  metadataBase: new URL("https://buildconnect.com"),
+  metadataBase: new URL(site.url),
   title: {
-    default: "BuildConnect - Connect Clients with Trusted Builders",
-    template: "%s | BuildConnect",
+    default: "SeeZenji | Apartments & Stays in Zanzibar",
+    template: "%s | SeeZenji",
   },
-  description:
-    "BuildConnect helps you find verified builders and contractors for your construction projects. Post your project, receive bids, and hire the best builder — all in one place.",
-  keywords: [
-    "find builders",
-    "hire contractors",
-    "construction projects",
-    "building contractors",
-    "project bids",
-    "verified builders",
-    "construction platform",
-    "home renovation",
-    "contractor marketplace",
-    "building professionals",
-    "construction management",
-    "client contractor connect",
-  ],
-  authors: [{ name: "BuildConnect" }],
-  creator: "BuildConnect",
-  publisher: "BuildConnect",
+  description: site.description,
+  applicationName: site.name,
+  keywords: [...site.keywords],
+  authors: [{ name: site.name, url: site.url }],
+  creator: site.name,
+  publisher: site.name,
+  category: "travel",
+  alternates: {
+    canonical: "/",
+  },
+  manifest: "/manifest.webmanifest",
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/brand/icon-192.png", type: "image/png", sizes: "192x192" },
+    ],
+    apple: [{ url: "/brand/apple-icon.png", sizes: "180x180", type: "image/png" }],
+    shortcut: ["/favicon.ico"],
+  },
   robots: {
     index: true,
     follow: true,
@@ -44,69 +54,105 @@ export const metadata: Metadata = {
       "max-snippet": -1,
     },
   },
-  verification: {
-    google: 'f7e1503caf31ecdd',
-  },
   openGraph: {
-    title: "BuildConnect - Connect Clients with Trusted Builders",
-    description:
-      "Post your construction project and receive bids from verified builders. Find the right contractor for any job — fast, easy, and reliable.",
-    url: "https://buildconnect.com",
-    siteName: "BuildConnect",
-    locale: "en_US",
     type: "website",
+    locale: site.locale,
+    url: site.url,
+    siteName: site.name,
+    title: "SeeZenji | Apartments & Stays in Zanzibar",
+    description: site.description,
+    images: [
+      {
+        url: "/og-image.svg",
+        width: 1200,
+        height: 630,
+        alt: "SeeZenji - Find your place in Zanzibar",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "BuildConnect - Find Trusted Builders for Your Project",
-    description:
-      "Post a project, get bids, hire verified builders. BuildConnect makes construction hiring simple for clients and professionals.",
-    creator: "@BuildConnect",
-    site: "@BuildConnect",
+    title: "SeeZenji | Apartments & Stays in Zanzibar",
+    description: site.description,
+    images: ["/og-image.svg"],
+    creator: "@seezenji",
   },
-  alternates: {
-    canonical: "https://buildconnect.com",
+  referrer: "origin-when-cross-origin",
+  formatDetection: {
+    email: false,
+    address: false,
+    telephone: false,
   },
-  category: "Construction & Real Estate",
 };
 
 export default function RootLayout({
   children,
-}: {
+}: Readonly<{
   children: React.ReactNode;
-}) {
+}>) {
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "BuildConnect",
-    "description":
-      "A marketplace platform that connects clients with verified builders and contractors. Post projects, receive competitive bids, and manage construction from start to finish.",
-    "url": "https://buildconnect.com",
-    "applicationCategory": "BusinessApplication",
-    "operatingSystem": "Web Browser",
-    "offers": {
-      "@type": "Offer",
-      "price": "0",
-      "priceCurrency": "USD",
-    },
-    "featureList": [
-      "Post construction projects",
-      "Receive bids from verified builders",
-      "Builder profile and portfolio review",
-      "Milestone-based payment tracking",
-      "Client and contractor messaging",
-      "Project progress management",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": `${site.url}/#organization`,
+        name: site.name,
+        url: site.url,
+        logo: `${site.url}/brand/seezenji-logo-white.png`,
+        email: site.email,
+        contactPoint: {
+          "@type": "ContactPoint",
+          contactType: "customer support",
+          email: site.email,
+          areaServed: "TZ",
+          availableLanguage: ["en", "sw"],
+        },
+        sameAs: [site.social.instagram, site.social.facebook, site.social.x],
+      },
+      {
+        "@type": "WebSite",
+        "@id": `${site.url}/#website`,
+        url: site.url,
+        name: site.name,
+        description: site.description,
+        publisher: { "@id": `${site.url}/#organization` },
+        inLanguage: "en",
+        potentialAction: {
+          "@type": "SearchAction",
+          target: `${site.url}/apartments?area={search_term_string}`,
+          "query-input": "required name=search_term_string",
+        },
+      },
+      {
+        "@type": "LodgingBusiness",
+        "@id": `${site.url}/#lodging`,
+        name: site.name,
+        url: site.url,
+        description: site.description,
+        email: site.email,
+        address: {
+          "@type": "PostalAddress",
+          addressLocality: "Zanzibar",
+          addressCountry: "TZ",
+        },
+        areaServed: {
+          "@type": "Place",
+          name: "Zanzibar, Tanzania",
+        },
+      },
     ],
   };
 
   return (
-    <html lang="en">
-      <head>
-        <link rel="icon" href="/favicon.ico" />
-        <meta name="theme-color" content="#2463EB" />
-      </head>
-      <body className={`${urbanist.className} antialiased`}>
-        <Providers>{children}</Providers>
+    <html lang="en" className={inter.variable}>
+      <body className={`${inter.className} min-h-screen bg-sand text-ink antialiased`}>
+        <AuthProvider>
+          {children}
+        </AuthProvider>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
       </body>
     </html>
   );

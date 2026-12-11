@@ -1,0 +1,29 @@
+/* Shared form/ui primitives used by booking flow, auth modal, and account pages */
+.a-dialog .field, .ac .field, .booking-flow .field { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.a-dialog .field input, .a-dialog .field select, .a-dialog .field textarea, .a-dialog .phone,
+.ac .field input, .ac .field select, .ac .field textarea, .ac .phone { width: 100%; border: 1px solid var(--line); border-radius: 16px; background: #fff; color: var(--ink); }
+.a-dialog .field input, .a-dialog .field select, .a-dialog .field textarea,
+.ac .field input, .ac .field select, .ac .field textarea { padding: 13px 16px; min-height: 52px; }
+.a-dialog .field textarea, .ac .field textarea { resize: vertical; }
+.a-dialog .phone, .ac .phone { display: flex; overflow: hidden; }
+.a-dialog .phone select, .ac .phone select { width: 92px; flex: none; border: 0; border-right: 1px solid var(--line); border-radius: 0; padding-inline: 12px; }
+.a-dialog .phone input, .ac .phone input { border: 0; border-radius: 0; min-width: 0; }
+.a-dialog .invalid input, .a-dialog .invalid select, .a-dialog .invalid .phone,
+.ac .invalid input, .ac .invalid select, .ac .invalid .phone { border-color: var(--error); }
+.a-dialog .field small, .ac .field small { color: var(--error); }
+.a-dialog .primary, .a-dialog .secondary, .ac .primary, .ac .secondary { display: block; width: 100%; border: 0; border-radius: 999px; padding: 16px 20px; text-align: center; text-decoration: none; background: var(--brand); color: #fff; }
+.a-dialog .secondary, .ac .secondary { background: var(--soft); color: var(--ink); }
+.a-dialog .link, .ac .link { background: none; border: 0; text-decoration: underline; font-weight: 600; text-underline-offset: 3px; color: inherit; }
+.a-dialog .link.plain, .ac .link.plain { font-weight: 400; text-decoration-style: dotted; text-align: left; }
+.a-dialog .muted, .ac .muted { color: var(--muted); }
+.a-dialog .small, .ac .small { font-size: .85rem; }
+.a-dialog .center, .ac .center { text-align: center; }
+.a-dialog .error, .ac .error { color: var(--error); font-size: .85rem; }
+.ac .pill { border: 0; border-radius: 999px; background: var(--soft); padding: 8px 16px; flex: none; color: var(--ink); }
+.ac .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+.ac .grid-desktop { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
+.ac .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.ac .card { border: 1px solid var(--line); border-radius: 28px; padding: 24px; display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+@media (max-width: 900px) {
+  .ac .grid-desktop { grid-template-columns: 1fr; }
+}
