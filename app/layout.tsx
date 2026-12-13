@@ -1,13 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
+import { Urbanist } from "next/font/google";
 import "./globals.css";
 import "./shared-ui.css";
 import { site } from "@/lib/site";
 import { AuthProvider } from "@/components/auth/AuthProvider";
 
-const inter = Inter({
+const urbanist = Urbanist({
   subsets: ["latin"],
-  variable: "--font-inter",
+  variable: "--font-urbanist",
   display: "swap",
 });
 
@@ -144,8 +144,8 @@ export default function RootLayout({
   };
 
   return (
-    <html lang="en" className={inter.variable}>
-      <body className={`${inter.className} min-h-screen bg-sand text-ink antialiased`}>
+    <html lang="en" className={urbanist.variable}>
+      <body className={`${urbanist.className} min-h-screen bg-sand text-ink antialiased`}>
         <AuthProvider>
           {children}
         </AuthProvider>

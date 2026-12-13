@@ -18,7 +18,7 @@ export type Store = {
   connected: { google: boolean; apple: boolean }; collections: Collection[];
 };
 
-const img = "/images/hero/hero-2.png";
+const img = "/images/New%20Hero/Image%203.png";
 export const SEED: Store = {
   stays: [
     { id: "SZ-LAG001", name: "Lagoon family Villa", location: "Nungwi, North coast", image: img, checkIn: "2026-12-21", checkOut: "2026-12-26", adults: 4, children: 2, status: "confirmed", subtotal: 1028, fees: 75, method: "M-Pesa" },

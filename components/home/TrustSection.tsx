@@ -1,3 +1,5 @@
+import Reveal from "./Reveal";
+
 // Doodle strip: put the file in /public and set the path, e.g. "/doodle.svg".
 // It repeats sideways and scales to the strip height.
 const DOODLE_SRC = "/images/landing/doodle.png";
@@ -27,18 +29,19 @@ export default function TrustSection() {
       aria-labelledby="trust-heading"
       className="mx-auto max-w-[1440px] px-[18px] py-12 md:px-10 md:py-20 lg:px-[67px]"
     >
-      <h2
-        id="trust-heading"
-        className="mx-auto max-w-[900px] text-center text-2xl leading-[1.3] font-medium text-[#5b6165] md:text-4xl md:leading-[1.25]"
-      >
-        We visit every villa before it’s listed so you can book with total <em>confidence</em>
-      </h2>
+      <Reveal as="h2" className="mx-auto max-w-[900px] text-center text-2xl leading-[1.3] font-medium text-[#5b6165] md:text-4xl md:leading-[1.25]">
+        <span id="trust-heading">
+          We visit every villa before it’s listed so you can book with total <em>confidence</em>
+        </span>
+      </Reveal>
 
       <div className="mt-8 overflow-hidden rounded-[28px] border border-line bg-white md:mt-[50px] md:rounded-[32px]">
         <ol className="grid gap-10 px-4 pt-6 pb-10 md:grid-cols-2 md:px-0 md:pt-9 lg:grid-cols-4 lg:gap-0">
           {FEATURES.map((feature, i) => (
-            <li
+            <Reveal
+              as="li"
               key={feature.title}
+              delay={i * 100}
               className="flex gap-3.5 md:block md:px-9 lg:border-l lg:border-line lg:first:border-l-0"
             >
               <span
@@ -53,7 +56,7 @@ export default function TrustSection() {
                 </h3>
                 <p className="mt-2 text-sm leading-[1.6] text-muted">{feature.text}</p>
               </div>
-            </li>
+            </Reveal>
           ))}
         </ol>
 

@@ -28,6 +28,20 @@ const NAMES = ["Lagoon family villa", "Coral house", "Dhow view villa", "Palm co
 const PRICES = [350, 298, 420, 275, 510, 190, 640, 385, 330, 455, 240, 365, 720, 310, 480, 260, 395, 560, 150, 345];
 const ALL = AMENITY_GROUPS.flatMap(([, list]) => list).concat("Chef on request");
 
+/** Real photos in /public/images, used in a rotation so every villa has a picture. */
+export const VILLA_PHOTOS = [
+  "/images/New%20Hero/Image%201.png",
+  "/images/New%20Hero/Image%203.png",
+  "/images/New%20Hero/Image%204.png",
+  "/images/New%20Hero/Image%205.png",
+  "/images/Image%201.png",
+  "/images/Image%203.png",
+  "/images/Image%204.png",
+  "/images/Image%205.png",
+  "/images/landing/discover-banner.png",
+  "/images/landing/villa-specialist.png",
+];
+
 export const VILLAS: Villa[] = COUNTS.flatMap(([area, n]) => Array.from({ length: n }, (_, i) => [area, i] as const))
   .map(([area, i], index) => {
     const bedrooms = 1 + ((index * 3) % 5);
@@ -38,7 +52,7 @@ export const VILLAS: Villa[] = COUNTS.flatMap(([area, n]) => Array.from({ length
       area,
       coast: COASTS.find((c) => c.areas.includes(area))!.coast,
       price: PRICES[index],
-      image: "/images/hero/hero-1.png",
+      image: VILLA_PHOTOS[index % VILLA_PHOTOS.length],
       bedrooms,
       bathrooms: Math.max(1, bedrooms - (index % 2)),
       beds: bedrooms + (index % 3),

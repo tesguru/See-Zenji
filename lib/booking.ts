@@ -2,7 +2,7 @@
 export const VILLA = {
   name: "Lagoon family Villa",
   location: "Nungwi, North coast",
-  image: "/images/hero/hero-1.png",
+  image: "/images/New%20Hero/Image%201.png",
   nightlyRate: 255,
   taxRate: 0.01,
   checkInTime: "2:00 PM",

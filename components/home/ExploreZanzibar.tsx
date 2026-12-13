@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
+import Reveal from "./Reveal";
 
 type Area = {
   slug: string;
@@ -51,23 +52,25 @@ export default function ExploreZanzibar() {
   return (
     <section aria-labelledby="explore-heading" className="bg-[#f0e3d0] lg:sticky lg:top-0 lg:z-0">
       <div className="mx-auto max-w-[1512px] px-[18px] py-12 md:px-10 lg:px-[70px] lg:py-[88px]">
-        <h2 id="explore-heading" className="text-center text-2xl font-semibold md:text-[40px]">
-          There’s <em>more</em> to Zanzibar
-        </h2>
-        <p className="mx-auto mt-3 max-w-[470px] text-center text-sm leading-[1.6] text-[#555b60] md:text-[15px]">
+        <Reveal as="h2" className="text-center text-2xl font-semibold md:text-[40px]">
+          <span id="explore-heading">
+            There’s <em>more</em> to Zanzibar
+          </span>
+        </Reveal>
+        <Reveal as="p" delay={80} className="mx-auto mt-3 max-w-[470px] text-center text-sm leading-[1.6] text-[#555b60] md:text-[15px]">
           Beyond your stay, discover the places, landscapes and local experiences that make the island
           worth exploring.
-        </p>
+        </Reveal>
 
         {/* Mobile and tablet: one card per area */}
         <ul className="mt-8 grid gap-12 md:grid-cols-2 md:gap-x-6 lg:hidden">
-          {AREAS.map((area) => (
-            <li key={area.slug}>
+          {AREAS.map((area, i) => (
+            <Reveal as="li" key={area.slug} delay={i * 80}>
               <div className={`relative aspect-[3/2] overflow-hidden rounded-3xl ${area.tint}`}>
                 <AreaImage area={area} sizes="(min-width: 768px) 50vw, 100vw" />
               </div>
               <AreaDetails area={area} />
-            </li>
+            </Reveal>
           ))}
         </ul>
 
@@ -98,6 +101,10 @@ export default function ExploreZanzibar() {
                 }`}
               >
                 <AreaImage area={area} sizes="55vw" />
+                <span
+                  aria-hidden="true"
+                  className={`absolute inset-0 bg-black transition-opacity duration-500 ${i === active ? "opacity-0" : "opacity-20"}`}
+                />
               </button>
             ))}
           </div>

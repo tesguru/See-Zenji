@@ -1,4 +1,5 @@
 import type { IconType } from "react-icons";
+import { VILLA_PHOTOS } from "@/lib/search";
 import { LuMonitor, LuSnowflake, LuUtensils, LuWashingMachine, LuWifi } from "react-icons/lu";
 import { PiGarage, PiSwimmingPool, PiTreePalm, PiUsers } from "react-icons/pi";
 
@@ -43,18 +44,8 @@ export const VILLAS: VillaDetail[] = [
       "A whitewashed villa set directly on the beach, with four airy suites opening onto shaded terraces and a private infinity pool. The garden gate leads straight onto the sand, where the water stays deep enough to swim at any tide.",
     moreDescription: "The rest of the villa description goes here.",
     photos: [
-      "/images/hero/hero-1.png",
-      "/images/hero/hero-2.png",
-      "/images/hero/hero-3.png",
-      "/images/hero/hero-4.png",
-      "/images/hero/hero-5.png",
-      "/images/landing/discover-banner.png",
-      "/images/landing/villa-specialist.png",
-      "/images/hero/hero-1.png",
-      "/images/hero/hero-2.png",
-      "/images/hero/hero-3.png",
-      "/images/hero/hero-4.png",
-      "/images/hero/hero-5.png",
+      ...VILLA_PHOTOS.slice(0, 10),
+      ...VILLA_PHOTOS.slice(0, 2),
     ],
     highlights: [
       { title: "Direct beach access", text: "Garden gate opens straight onto the sand", Icon: PiTreePalm },

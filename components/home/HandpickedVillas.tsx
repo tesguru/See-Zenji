@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
+import Reveal from "./Reveal";
 
 type Villa = {
   id: number;
@@ -10,9 +11,17 @@ type Villa = {
   bedrooms: number;
   guests: number;
   price: number;
-  /** e.g. "/villas/lagoon.jpg" (file in /public). Blank shows the placeholder colour. */
-  image?: string;
+  image: string;
 };
+
+const IMAGES = [
+  "/images/New%20Hero/Image%201.png",
+  "/images/New%20Hero/Image%203.png",
+  "/images/New%20Hero/Image%204.png",
+  "/images/New%20Hero/Image%205.png",
+  "/images/Image%201.png",
+  "/images/Image%203.png",
+];
 
 // Sample data from the design: replace with data from your API.
 const VILLAS: Villa[] = Array.from({ length: 6 }, (_, i) => ({
@@ -21,6 +30,7 @@ const VILLAS: Villa[] = Array.from({ length: 6 }, (_, i) => ({
   bedrooms: 4,
   guests: 8,
   price: 350,
+  image: IMAGES[i],
 }));
 
 const gutter = "px-[18px] md:px-10 lg:px-[67px]";
@@ -61,9 +71,11 @@ export default function HandpickedVillas() {
     <section aria-labelledby="handpicked-heading" className="mx-auto max-w-[1512px] py-12 md:py-20">
       <div className={`flex items-center justify-between gap-4 ${gutter}`}>
         <div className="flex flex-1 items-center justify-between gap-3 md:justify-start md:gap-6">
-          <h2 id="handpicked-heading" className="text-[22px] font-semibold md:text-[32px]">
-            Our <em>handpicked</em> villas
-          </h2>
+          <Reveal as="h2" className="text-[22px] font-semibold md:text-[32px]">
+            <span id="handpicked-heading">
+              Our <em>handpicked</em> villas
+            </span>
+          </Reveal>
           <span aria-hidden="true" className="hidden h-[18px] w-px bg-slate-300 md:block" />
           <Link href="/search" className="flex shrink-0 items-center gap-2 text-sm md:text-base">
             See all
@@ -87,11 +99,20 @@ export default function HandpickedVillas() {
         {VILLAS.map((villa) => {
           const isSaved = saved.includes(villa.id);
           return (
-            <li key={villa.id} className="w-[164px] shrink-0 snap-start md:w-[320px] lg:w-[424px]">
+            <Reveal
+              as="li"
+              key={villa.id}
+              delay={Math.min(VILLAS.length - 1, VILLAS.indexOf(villa)) * 90}
+              className="group w-[164px] shrink-0 snap-start md:w-[320px] lg:w-[424px]"
+            >
               <Link href="/bookings" className="block relative aspect-square overflow-hidden rounded-[20px] bg-[#dcdbd7] md:rounded-[32px]">
-                {villa.image && (
-                  <Image src={villa.image} alt={villa.name} fill sizes="(min-width: 1024px) 424px, (min-width: 768px) 320px, 164px" className="object-cover" />
-                )}
+                <Image
+                  src={villa.image}
+                  alt={villa.name}
+                  fill
+                  sizes="(min-width: 1024px) 424px, (min-width: 768px) 320px, 164px"
+                  className="object-cover transition-transform duration-700 ease-out group-hover:scale-105 motion-reduce:transition-none"
+                />
                 <button
                   type="button"
                   onClick={(e) => { e.preventDefault(); toggleSaved(villa.id); }}
@@ -112,7 +133,7 @@ export default function HandpickedVillas() {
                 {villa.guests} guests
               </p>
               <p className="mt-1 text-xs md:text-base md:text-muted">From ${villa.price}/night</p>
-            </li>
+            </Reveal>
           );
         })}
       </ul>

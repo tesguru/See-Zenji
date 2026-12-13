@@ -42,6 +42,8 @@ const LEGAL = [
   { label: "Privacy", href: "/privacy" },
   { label: "Terms", href: "/terms" },
   { label: "Cancellation Policy", href: "/cancellation-policy" },
+  { label: "Property manager", href: "/manager" },
+  { label: "Admin", href: "/admin" },
 ];
 
 const heading = "text-lg font-semibold";

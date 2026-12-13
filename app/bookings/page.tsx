@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import SearchNavbar from "@/components/SearchNavbar";
 import Footer from "@/components/home/Footer";
+import "../search/search.css";
+import { VILLA_PHOTOS, VILLAS as SEARCH_VILLAS } from "@/lib/search";
 import { findVilla, VILLAS } from "./data";
 import Amenities from "./ui/Amenities";
 import BookingCard from "./ui/BookingCard";
@@ -9,13 +11,52 @@ import Description from "./ui/Description";
 import LocationRules from "./ui/LocationRules";
 import MobileBookingBar from "./ui/MobileBookingBar";
 import VillaHeader from "./ui/VillaHeader";
-export const metadata: Metadata = {
-  title: "Lagoon family Villa, Nungwi | SeeZenji",
-  description: "A whitewashed villa set directly on the beach in Nungwi, Zanzibar.",
-};
 
-export default function BookingPage() {
-  const villa = findVilla("lagoon-family-villa") ?? VILLAS[0];
+type Params = { searchParams: Promise<{ villa?: string }> };
+
+/** Finds the villa chosen on the search page, then fills in the detail view. */
+function selectedVilla(id?: string) {
+  const base = findVilla("lagoon-family-villa") ?? VILLAS[0];
+  const match = SEARCH_VILLAS.find((v) => v.id === id);
+  if (!base || !match) return base;
+
+  const offset = SEARCH_VILLAS.indexOf(match) % VILLA_PHOTOS.length;
+  const photos = [...VILLA_PHOTOS.slice(offset), ...VILLA_PHOTOS.slice(0, offset)];
+
+  return {
+    ...base,
+    slug: match.id,
+    name: match.name,
+    area: match.area,
+    location: `${match.area}, ${match.coast}. Exact address shared after booking`,
+    coords: match.position,
+    guests: match.guests,
+    bedrooms: match.bedrooms,
+    beds: match.beds,
+    bathrooms: match.bathrooms,
+    price: match.price,
+    photos,
+  };
+}
+
+export async function generateMetadata({ searchParams }: Params): Promise<Metadata> {
+  const { villa } = await searchParams;
+  const match = SEARCH_VILLAS.find((v) => v.id === villa);
+  if (!match) {
+    return {
+      title: "Lagoon family Villa, Nungwi | SeeZenji",
+      description: "A whitewashed villa set directly on the beach in Nungwi, Zanzibar.",
+    };
+  }
+  return {
+    title: `${match.name}, ${match.area} | SeeZenji`,
+    description: `${match.bedrooms} bedroom villa in ${match.area}, Zanzibar. From $${match.price} a night.`,
+  };
+}
+
+export default async function BookingPage({ searchParams }: Params) {
+  const { villa: id } = await searchParams;
+  const villa = selectedVilla(id);
   if (!villa) notFound();
 
   return (
