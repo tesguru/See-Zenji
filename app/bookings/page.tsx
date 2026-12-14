@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import SearchNavbar from "@/components/SearchNavbar";
+import Navbar from "@/components/home/Navbar";
+import SearchBar from "@/components/home/SearchBar";
+import { SearchDockProvider } from "@/components/home/SearchDock";
 import Footer from "@/components/home/Footer";
 import "../search/search.css";
 import { VILLA_PHOTOS, VILLAS as SEARCH_VILLAS } from "@/lib/search";
@@ -60,8 +62,12 @@ export default async function BookingPage({ searchParams }: Params) {
   if (!villa) notFound();
 
   return (
-    <>
-      <SearchNavbar backHref="/search" backLabel="Back to search" />
+    <SearchDockProvider>
+      <Navbar />
+      {/* The same search bar as the landing page, with the landing page look. */}
+      <div className="mx-auto max-w-[1440px] px-[18px] pt-2 md:px-10 lg:px-[67px]">
+        <SearchBar flush pinMobile={false} />
+      </div>
       <main className="mx-auto max-w-[1136px] px-4 pb-12 pt-4 md:pt-8 md:pb-20">
         <VillaHeader
           title={`${villa.name}, ${villa.area}`}
@@ -106,6 +112,6 @@ export default async function BookingPage({ searchParams }: Params) {
 
       <MobileBookingBar price={villa.price} maxGuests={villa.guests} />
       <Footer />
-    </>
+    </SearchDockProvider>
   );
 }

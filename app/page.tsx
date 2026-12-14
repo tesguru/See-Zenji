@@ -5,13 +5,14 @@ import ExploreCollection from "@/components/home/ExploreCollection";
 import ExploreZanzibar from "@/components/home/ExploreZanzibar";
 import HandpickedVillas from "@/components/home/HandpickedVillas";
 import SearchBar from "@/components/home/SearchBar";
+import { SearchDockProvider } from "@/components/home/SearchDock";
 import TrustSection from "@/components/home/TrustSection";
 import VillaGallery from "@/components/home/VillaGallery";
 import VillaSpecialist from "@/components/home/VillaSpecialist";
 
 export default function Home() {
   return (
-    <>
+    <SearchDockProvider>
       <Navbar />
       <main>
         <div className="bg-linear-to-b from-[#deecf3] via-[#edf5f7] via-45% to-white to-90%">
@@ -39,6 +40,6 @@ export default function Home() {
           <Footer />
         </div>
       </main>
-    </>
+    </SearchDockProvider>
   );
 }

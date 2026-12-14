@@ -22,8 +22,8 @@
   --color-gold: var(--gold);
   --color-line: var(--line);
 
-  --font-sans: var(--font-urbanist);
-  --font-display: var(--font-urbanist);
+  --font-sans: var(--font-figtree);
+  --font-display: var(--font-figtree);
 }
 
 @theme {
@@ -64,7 +64,7 @@ html {
 body {
   background: var(--sand);
   color: var(--ink);
-  font-family: var(--font-urbanist), system-ui, -apple-system, sans-serif;
+  font-family: var(--font-figtree), system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }

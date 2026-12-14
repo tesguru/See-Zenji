@@ -105,14 +105,41 @@ export default function HandpickedVillas() {
               delay={Math.min(VILLAS.length - 1, VILLAS.indexOf(villa)) * 90}
               className="group w-[164px] shrink-0 snap-start md:w-[320px] lg:w-[424px]"
             >
-              <Link href="/bookings" className="block relative aspect-square overflow-hidden rounded-[20px] bg-[#dcdbd7] md:rounded-[32px]">
+              <Link
+                href="/bookings"
+                className="group relative block aspect-[10/9] overflow-hidden rounded-[20px] bg-[#dcdbd7] md:rounded-[26px]"
+              >
                 <Image
                   src={villa.image}
                   alt={villa.name}
                   fill
                   sizes="(min-width: 1024px) 424px, (min-width: 768px) 320px, 164px"
-                  className="object-cover transition-transform duration-700 ease-out group-hover:scale-105 motion-reduce:transition-none"
+                  className="object-cover"
                 />
+
+                {/* Hover: navy card with the photo inside an arch. */}
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 bg-navy opacity-0 transition-opacity duration-500 ease-out group-hover:opacity-100"
+                >
+                  <span className="absolute inset-x-[3%] top-[8%] bottom-0 overflow-hidden rounded-t-full">
+                    <Image
+                      src={villa.image}
+                      alt=""
+                      fill
+                      sizes="(min-width: 1024px) 400px, (min-width: 768px) 300px, 155px"
+                      className="object-cover"
+                    />
+                  </span>
+                </span>
+
+                <span className="absolute top-4 left-4 hidden items-center gap-1.5 rounded-full bg-[#f7f2e8] px-3 py-1.5 text-xs font-medium text-ink opacity-0 transition-opacity duration-300 group-hover:opacity-100 md:flex">
+                  <svg viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.3" aria-hidden="true">
+                    <path d="M2.5 10.5 2 5l2.6 2.2L8 3.5l3.4 3.7L14 5l-.5 5.5z" />
+                    <path d="M2.5 12.5h11" />
+                  </svg>
+                  Luxury
+                </span>
                 <button
                   type="button"
                   onClick={(e) => { e.preventDefault(); toggleSaved(villa.id); }}

@@ -1,13 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import { Urbanist } from "next/font/google";
+import { Figtree } from "next/font/google";
 import "./globals.css";
 import "./shared-ui.css";
 import { site } from "@/lib/site";
 import { AuthProvider } from "@/components/auth/AuthProvider";
 
-const urbanist = Urbanist({
+const figtree = Figtree({
   subsets: ["latin"],
-  variable: "--font-urbanist",
+  variable: "--font-figtree",
   display: "swap",
 });
 
@@ -144,8 +144,8 @@ export default function RootLayout({
   };
 
   return (
-    <html lang="en" className={urbanist.variable}>
-      <body className={`${urbanist.className} min-h-screen bg-sand text-ink antialiased`}>
+    <html lang="en" className={figtree.variable}>
+      <body className={`${figtree.className} min-h-screen bg-sand text-ink antialiased`}>
         <AuthProvider>
           {children}
         </AuthProvider>

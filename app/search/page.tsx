@@ -3,10 +3,11 @@ import { useEffect, useMemo, useState } from "react";
 import { Filters, Query, noFilters, noQuery, search } from "@/lib/search";
 import { FilterDialog } from "@/components/search/FilterDialog";
 import { Footer } from "@/components/search/SearchFooter";
-import { SearchBar } from "@/components/search/SearchBar";
 import { VillaCard } from "@/components/search/VillaCard";
 import { VillaMap } from "@/components/search/VillaMap";
-import SiteNavbar from "@/components/SiteNavbar";
+import Navbar from "@/components/home/Navbar";
+import SearchBar from "@/components/home/SearchBar";
+import { SearchDockProvider } from "@/components/home/SearchDock";
 
 const QUICK = ["Private pool", "Beachfront", "3+ bedrooms", "Sunset views", "Chef on request", "New on SeeZenji"];
 const PAGE = 8;
@@ -23,6 +24,18 @@ export default function SearchPage() {
 
   useEffect(() => {
     try { setSaved(JSON.parse(localStorage.getItem(SAVED_KEY) ?? "[]")); } catch {}
+  }, []);
+
+  // The landing search bar sends area, dates and guests in the URL.
+  useEffect(() => {
+    const p = new URLSearchParams(window.location.search);
+    const next = {
+      area: p.get("area") ?? "",
+      checkIn: p.get("checkIn") ?? "",
+      checkOut: p.get("checkOut") ?? "",
+      guests: Number(p.get("guests")) || 0,
+    };
+    if (next.area || next.checkIn || next.checkOut || next.guests) setQuery(next);
   }, []);
 
   const results = useMemo(() => search(filters, query), [filters, query]);
@@ -44,14 +57,30 @@ export default function SearchPage() {
   const where = query.area || "Zanzibar";
   const reset = () => { setFilters(noFilters); setQuery(noQuery); };
 
+  // The navbar search bar keeps the page in shape and the URL in step.
+  const apply = (next: Query) => {
+    setQuery(next);
+    const params = new URLSearchParams();
+    if (next.area) params.set("area", next.area);
+    if (next.checkIn) params.set("checkIn", next.checkIn);
+    if (next.checkOut) params.set("checkOut", next.checkOut);
+    if (next.guests) params.set("guests", String(next.guests));
+    window.history.replaceState(null, "", params.toString() ? `/search?${params}` : "/search");
+  };
+
   return (
+    <SearchDockProvider>
     <div className={`s-page ${expanded ? "expanded" : ""}`}>
-      <SiteNavbar
-        tone="search"
-        backHref="/"
-        backLabel="Back"
-        center={<SearchBar query={query} onChange={setQuery} />}
-      />
+      <Navbar />
+
+      <div className="mx-auto max-w-[1440px] px-[18px] md:px-10 lg:px-[67px]">
+        <SearchBar
+          key={`${query.area}|${query.checkIn}|${query.checkOut}|${query.guests}`}
+          initial={query}
+          onSubmit={apply}
+          flush
+        />
+      </div>
 
       <nav className="s-chips" aria-label="Filters">
         <button type="button" className="s-chip" onClick={() => setDialog(true)}>⚙ All filters</button>
@@ -101,5 +130,6 @@ export default function SearchPage() {
       <Footer />
       {dialog && <FilterDialog filters={filters} query={query} onApply={setFilters} onClose={() => setDialog(false)} />}
     </div>
+    </SearchDockProvider>
   );
 }
