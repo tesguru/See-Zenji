@@ -8,6 +8,7 @@ import { VillaMap } from "@/components/search/VillaMap";
 import Navbar from "@/components/home/Navbar";
 import SearchBar from "@/components/home/SearchBar";
 import { SearchDockProvider } from "@/components/home/SearchDock";
+import "./search.css";
 
 const QUICK = ["Private pool", "Beachfront", "3+ bedrooms", "Sunset views", "Chef on request", "New on SeeZenji"];
 const PAGE = 8;
@@ -71,16 +72,16 @@ export default function SearchPage() {
   return (
     <SearchDockProvider>
     <div className={`s-page ${expanded ? "expanded" : ""}`}>
-      <Navbar />
+      <Navbar alwaysPill />
 
-      <div className="mx-auto max-w-[1440px] px-[18px] md:px-10 lg:px-[67px]">
-        <SearchBar
-          key={`${query.area}|${query.checkIn}|${query.checkOut}|${query.guests}`}
-          initial={query}
-          onSubmit={apply}
-          flush
-        />
-      </div>
+      {/* No hero search here. The bar only opens when the navbar pill is tapped. */}
+      <SearchBar
+        key={`${query.area}|${query.checkIn}|${query.checkOut}|${query.guests}`}
+        initial={query}
+        onSubmit={apply}
+        flush
+        overlay
+      />
 
       <nav className="s-chips" aria-label="Filters">
         <button type="button" className="s-chip" onClick={() => setDialog(true)}>⚙ All filters</button>

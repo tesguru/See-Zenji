@@ -63,11 +63,9 @@ export default async function BookingPage({ searchParams }: Params) {
 
   return (
     <SearchDockProvider>
-      <Navbar />
-      {/* The same search bar as the landing page, with the landing page look. */}
-      <div className="mx-auto max-w-[1440px] px-[18px] pt-2 md:px-10 lg:px-[67px]">
-        <SearchBar flush pinMobile={false} />
-      </div>
+      <Navbar alwaysPill />
+      {/* No hero search here. The bar only opens when the navbar pill is tapped. */}
+      <SearchBar flush overlay />
       <main className="mx-auto max-w-[1136px] px-4 pb-12 pt-4 md:pt-8 md:pb-20">
         <VillaHeader
           title={`${villa.name}, ${villa.area}`}

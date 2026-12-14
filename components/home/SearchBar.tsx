@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import type { ReactNode } from "react";
 import DatePicker from "./DatePicker";
 import DestinationPanel from "./DestinationPanel";
@@ -25,6 +26,7 @@ export default function SearchBar({
   onSubmit,
   flush = false,
   pinMobile = true,
+  overlay = false,
 }: {
   /** Values the bar starts with, for pages that already have a search. */
   initial?: Partial<SearchValues>;
@@ -34,6 +36,8 @@ export default function SearchBar({
   flush?: boolean;
   /** False keeps the bar in the page flow on phones. */
   pinMobile?: boolean;
+  /** True keeps the bar out of the page flow. It only shows when the navbar pill opens it. */
+  overlay?: boolean;
 } = {}) {
   const router = useRouter();
   const [active, setActive] = useState<Field | null>(null);
@@ -46,7 +50,10 @@ export default function SearchBar({
   const [stuck, setStuck] = useState(false);
   const [navH, setNavH] = useState(0);
   const [isMobile, setIsMobile] = useState(false);
+  const [mounted, setMounted] = useState(false);
   const anchorRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => setMounted(true), []);
 
   // The navbar opens the bar; the bar reports its values back to the navbar.
   const dock = useSearchDock();
@@ -188,15 +195,20 @@ export default function SearchBar({
   const guestPanel = <GuestPicker value={guests} onChange={setGuests} onDone={isMobile ? undefined : close} />;
   const panels: Record<Field, ReactNode> = { where: destinationPanel, when: datePanel, guest: guestPanel };
 
-  const pinned = expanded || (stuck && isMobile && pinMobile);
+  const pinned = expanded || (stuck && isMobile && pinMobile && !overlay);
   const barInset = pinned
     ? "fixed inset-x-0 z-40 border-b border-line bg-white/95 px-[18px] pt-2 pb-4 backdrop-blur md:px-10 md:pt-[18px] md:pb-7"
     : "relative z-40";
 
+  // The mobile sheet must live at the page root. Inside the page it sits
+  // under the sticky navbar, and the navbar covers its top part.
+  // The outer div holds the space while the bar is open under the navbar.
+  // An overlay bar holds no space: it only appears when the pill opens it.
   return (
-    // The outer div holds the space while the bar is open under the navbar.
-    <div ref={anchorRef} className={flush ? "h-[76px] md:h-[88px]" : "mt-7 h-[76px] md:mt-9 md:h-[88px]"}>
+    <>
+    <div ref={anchorRef} className={overlay ? "" : flush ? "h-[76px] md:h-[88px]" : "mt-7 h-[76px] md:mt-9 md:h-[88px]"}>
       <div className={barInset} style={pinned ? { top: navH } : undefined}>
+        {(!overlay || expanded) && (
         <form
           ref={ref}
           role="search"
@@ -250,11 +262,13 @@ export default function SearchBar({
             </Panel>
           )}
         </form>
+        )}
       </div>
+    </div>
 
-      {isMobile && active && (
+    {isMobile && active && mounted && createPortal((
         <div role="dialog" aria-modal="true" aria-label="Search villas" className="fixed inset-0 z-[100] flex flex-col bg-white md:hidden">
-          <div className="flex items-center px-4 pt-4 pb-2">
+          <div className="flex items-center px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-2">
             <button type="button" onClick={back} className="flex items-center gap-2 py-1 text-sm font-medium">
               <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
                 <path d="M20 12H5" />
@@ -298,8 +312,8 @@ export default function SearchBar({
             </button>
           </div>
         </div>
-      )}
-    </div>
+    ), document.body)}
+    </>
   );
 }
 

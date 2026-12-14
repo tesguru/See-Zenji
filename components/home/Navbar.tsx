@@ -15,7 +15,7 @@ const NAV_LINKS = [
   { label: "List Your Villa", href: "/list-your-villa" },
 ];
 
-export default function Navbar() {
+export default function Navbar({ alwaysPill = false }: { alwaysPill?: boolean } = {}) {
   const pathname = usePathname();
   const isHome = pathname === "/";
   const headerBg = isHome ? "bg-[#deecf3]" : "bg-white";
@@ -34,10 +34,11 @@ export default function Navbar() {
   // Back at the top, the wide bar belongs to the hero again.
   const collapse = dock?.collapse;
   useEffect(() => {
-    if (!scrolled) collapse?.();
-  }, [scrolled, collapse]);
+    if (!scrolled && !alwaysPill) collapse?.();
+  }, [scrolled, alwaysPill, collapse]);
 
-  const showSearch = scrolled && Boolean(dock);
+  // Pages without a hero keep the pill in the navbar at all times.
+  const showSearch = (scrolled || alwaysPill) && Boolean(dock);
 
   return (
     <header className={`sticky top-0 z-50 ${headerBg}`}>
@@ -91,7 +92,7 @@ function CompactSearch({
   const guests = summary.count ? `${summary.count} guest${summary.count === 1 ? "" : "s"}` : "Add guest";
 
   return (
-    <div className="flex h-[44px] w-fit max-w-[380px] items-center overflow-hidden rounded-full border border-line bg-white pr-1.5 pl-1">
+    <div className="flex h-[48px] w-full max-w-[560px] items-center overflow-hidden rounded-full border border-line bg-white pr-1.5 pl-1">
       <CompactSegment label={summary.area || "All of Zanzibar"} onClick={() => onField("where")} />
       <span aria-hidden="true" className="h-4 w-px shrink-0 bg-line" />
       <CompactSegment label={summary.dates || "All dates"} onClick={() => onField("when")} />
@@ -117,7 +118,7 @@ function CompactSegment({ label, onClick }: { label: string; onClick: () => void
     <button
       type="button"
       onClick={onClick}
-      className="min-w-0 truncate rounded-full px-3.5 py-2 text-[13px] whitespace-nowrap text-ink transition-colors duration-200 hover:bg-[#f1f2f3]"
+      className="min-w-0 flex-1 truncate rounded-full px-3.5 py-2 text-[13px] whitespace-nowrap text-ink transition-colors duration-200 hover:bg-[#f1f2f3]"
     >
       {label}
     </button>
