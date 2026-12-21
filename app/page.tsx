@@ -33,7 +33,7 @@ export default function Home() {
 
         {/* Pinned "More to Zanzibar" section; content below scrolls over it. */}
         <ExploreZanzibar />
-        <div className="relative z-10 bg-white">
+        <div className="relative z-10 bg-white lg:motion-safe:-mt-[100svh]">
           <ExploreCollection />
           <DiscoverBanner />
           <VillaSpecialist />

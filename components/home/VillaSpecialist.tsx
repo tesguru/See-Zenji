@@ -27,7 +27,7 @@ export default function VillaSpecialist() {
       <div className="grid overflow-hidden rounded-3xl bg-[#f0e3d0] lg:grid-cols-[486px_1fr] lg:rounded-[32px]">
         <div className="relative h-[316px] bg-[#cdbba0] md:h-[420px] lg:h-auto lg:min-h-[495px]">
           {PHOTO_SRC && (
-            <Image src={PHOTO_SRC} alt="" fill sizes="(min-width: 1024px) 486px, 100vw" className="object-cover" />
+            <Image src={PHOTO_SRC} alt="" fill sizes="(min-width: 1024px) 486px, 100vw" className="object-cover object-top" />
           )}
           {WAVE_SRC && (
             // eslint-disable-next-line @next/next/no-img-element

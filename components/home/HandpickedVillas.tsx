@@ -35,33 +35,13 @@ const VILLAS: Villa[] = Array.from({ length: 6 }, (_, i) => ({
   image: IMAGES[i],
 }));
 
-/** How much page scroll each extra villa takes on desktop. */
-const VH_PER_VILLA = 60;
-
 const gutter = "px-[18px] md:px-10 lg:px-[67px]";
 
 export default function HandpickedVillas() {
-  const sectionRef = useRef<HTMLElement>(null);
   const viewportRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLUListElement>(null);
-  const [pinned, setPinned] = useState(false);
   const [edges, setEdges] = useState({ start: true, end: false });
   const [saved, toggleSaved] = useSaved();
-
-  // Desktop pins the section and turns page scroll into sideways motion.
-  // Small screens and reduced-motion visitors keep the normal swipe row.
-  useEffect(() => {
-    const wide = window.matchMedia("(min-width: 1024px)");
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const sync = () => setPinned(wide.matches && !reduce.matches);
-    sync();
-    wide.addEventListener("change", sync);
-    reduce.addEventListener("change", sync);
-    return () => {
-      wide.removeEventListener("change", sync);
-      reduce.removeEventListener("change", sync);
-    };
-  }, []);
 
   const updateEdges = useCallback(() => {
     const viewport = viewportRef.current;
@@ -71,42 +51,8 @@ export default function HandpickedVillas() {
     setEdges((prev) => (prev.start === start && prev.end === end ? prev : { start, end }));
   }, []);
 
-  // Pinned mode: follow the page scroll and slide the row from left to right.
+  // Keep the arrows in step with the row position.
   useEffect(() => {
-    if (!pinned) return;
-    const section = sectionRef.current;
-    const viewport = viewportRef.current;
-    const track = trackRef.current;
-    if (!section || !viewport || !track) return;
-
-    let frame = 0;
-    const update = () => {
-      frame = 0;
-      const total = section.offsetHeight - window.innerHeight;
-      const progress = total > 0 ? Math.min(1, Math.max(0, -section.getBoundingClientRect().top / total)) : 0;
-      const max = Math.max(0, track.scrollWidth - viewport.clientWidth);
-      track.style.transform = `translate3d(${-progress * max}px, 0, 0)`;
-      const start = progress <= 0.001;
-      const end = progress >= 0.999;
-      setEdges((prev) => (prev.start === start && prev.end === end ? prev : { start, end }));
-    };
-    const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(update);
-    };
-    update();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    return () => {
-      if (frame) cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-      track.style.transform = "";
-    };
-  }, [pinned]);
-
-  // Swipe row mode: keep the arrows in step with the row position.
-  useEffect(() => {
-    if (pinned) return;
     const viewport = viewportRef.current;
     updateEdges();
     viewport?.addEventListener("scroll", updateEdges, { passive: true });
@@ -115,16 +61,9 @@ export default function HandpickedVillas() {
       viewport?.removeEventListener("scroll", updateEdges);
       window.removeEventListener("resize", updateEdges);
     };
-  }, [pinned, updateEdges]);
+  }, [updateEdges]);
 
   const scroll = (direction: 1 | -1) => {
-    if (pinned) {
-      const section = sectionRef.current;
-      if (!section) return;
-      const total = section.offsetHeight - window.innerHeight;
-      window.scrollBy({ top: direction * (total / Math.max(1, VILLAS.length - 1)), behavior: "smooth" });
-      return;
-    }
     const viewport = viewportRef.current;
     const card = trackRef.current?.firstElementChild as HTMLElement | null;
     if (!viewport || !card) return;
@@ -133,19 +72,8 @@ export default function HandpickedVillas() {
   };
 
   return (
-    <section
-      ref={sectionRef}
-      aria-labelledby="handpicked-heading"
-      className="mx-auto max-w-[1512px]"
-      style={pinned ? { height: `calc(100svh + ${(VILLAS.length - 1) * VH_PER_VILLA}vh)` } : undefined}
-    >
-      <div
-        className={
-          pinned
-            ? "sticky top-0 flex h-[100svh] flex-col justify-center overflow-hidden py-6"
-            : "py-12 md:py-20"
-        }
-      >
+    <section aria-labelledby="handpicked-heading" className="mx-auto max-w-[1512px]">
+      <div className="py-12 md:py-20">
         <div className={`flex items-center justify-between gap-4 ${gutter}`}>
           <div className="flex flex-1 items-center justify-between gap-3 md:justify-start md:gap-6">
             <Reveal as="h2" className="text-[22px] font-semibold md:text-[32px]">
@@ -170,26 +98,15 @@ export default function HandpickedVillas() {
 
         <div
           ref={viewportRef}
-          className={
-            pinned
-              ? "mt-5 overflow-hidden md:mt-9"
-              : `mt-5 snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] md:mt-9 md:scroll-px-10 lg:scroll-px-[67px] [&::-webkit-scrollbar]:hidden`
-          }
+          className="mt-5 snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] md:mt-9 md:scroll-px-10 lg:scroll-px-[67px] [&::-webkit-scrollbar]:hidden"
         >
-          <ul
-            ref={trackRef}
-            className={
-              pinned
-                ? `flex w-max gap-4 px-10 will-change-transform lg:px-[67px]`
-                : `flex w-max gap-3 md:gap-4 ${gutter}`
-            }
-          >
+          <ul ref={trackRef} className={`flex w-max gap-3 md:gap-4 ${gutter}`}>
             {VILLAS.map((villa) => {
               const isSaved = saved.includes(villa.id);
               return (
                 <li
                   key={villa.id}
-                  className={`group w-[164px] shrink-0 md:w-[320px] lg:w-[424px] ${pinned ? "" : "snap-start"}`}
+                  className="group w-[164px] shrink-0 snap-start md:w-[320px] lg:w-[424px]"
                 >
                   <Link
                     href={`/bookings?villa=${villa.id}`}

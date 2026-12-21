@@ -58,6 +58,7 @@ export default function SearchBar({
   // The navbar opens the bar; the bar reports its values back to the navbar.
   const dock = useSearchDock();
   const expanded = dock?.expanded ?? false;
+  const navHidden = dock?.navHidden ?? false;
   const request = dock?.request;
   const dockCollapse = dock?.collapse;
   const clearRequest = dock?.clearRequest;
@@ -243,7 +244,10 @@ export default function SearchBar({
       <div aria-hidden="true" onClick={close} className="fixed inset-0 z-30 bg-black/30" />
     )}
     <div ref={anchorRef} className={overlay ? "" : flush ? "h-[76px] md:h-[88px]" : "mt-7 h-[76px] md:mt-9 md:h-[88px]"}>
-      <div className={barInset} style={pinned ? { top: expanded && !isMobile ? 0 : navH } : undefined}>
+      <div
+        className={`${barInset} ${pinned && isMobile ? "transition-[top] duration-300" : ""}`}
+        style={pinned ? { top: expanded && !isMobile ? 0 : isMobile ? (navHidden ? 0 : navH) : navH } : undefined}
+      >
         {(!overlay || expanded) && (
         <form
           ref={ref}

@@ -18,18 +18,58 @@ const NAV_LINKS = [
 export default function Navbar({ alwaysPill = false }: { alwaysPill?: boolean } = {}) {
   const pathname = usePathname();
   const isHome = pathname === "/";
-  const headerBg = isHome ? "bg-[#deecf3]" : "bg-white";
 
   const dock = useSearchDock();
 
-  // Once the page moves, the bar swaps its links for the compact search bar.
-  const [scrolled, setScrolled] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    const mq = window.matchMedia("(max-width: 767px)");
+    const sync = () => setIsMobile(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
   }, []);
+
+  // Once the page moves, the bar swaps its links for the compact search bar.
+  // On phones the landing navbar also slides away while scrolling down, so
+  // only the pinned search bar stays on top. Scrolling up brings it back.
+  const [scrolled, setScrolled] = useState(false);
+  const [hidden, setHidden] = useState(false);
+  useEffect(() => {
+    let lastY = Math.max(0, window.scrollY);
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const y = Math.max(0, window.scrollY);
+      setScrolled(y > 8);
+      if (!isHome || !isMobile) {
+        setHidden(false);
+        lastY = y;
+        return;
+      }
+      const diff = y - lastY;
+      if (y <= 72) setHidden(false);
+      else if (diff > 4) setHidden(true);
+      else if (diff < -4) setHidden(false);
+      if (Math.abs(diff) > 4) lastY = y;
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      if (frame) cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, [isHome, isMobile]);
+
+  const setNavHidden = dock?.setNavHidden;
+  useEffect(() => {
+    setNavHidden?.(isMobile && hidden);
+  }, [setNavHidden, isMobile, hidden]);
+
+  const headerBg = isHome && !scrolled ? "bg-[#deecf3]" : "bg-white";
 
   const expanded = dock?.expanded ?? false;
   const heroHidden = dock?.anchorHidden ?? false;
@@ -49,14 +89,16 @@ export default function Navbar({ alwaysPill = false }: { alwaysPill?: boolean } 
 
   return (
     <header
-      className={`sticky top-0 z-50 ${headerBg} ${
+      className={`sticky top-0 z-50 transition-[background-color,transform] duration-300 ${headerBg} ${
+        hidden ? "-translate-y-full" : "translate-y-0"
+      } ${
         // The big search bar takes the top of the screen on desktop, so the navbar steps aside.
         expanded ? "md:invisible md:pointer-events-none" : ""
       }`}
     >
       <div
-        className={`mx-auto flex max-w-[1440px] items-center justify-between gap-6 px-[18px] pt-8 transition-[padding] duration-300 md:px-10 lg:px-[67px] lg:pt-6 ${
-          scrolled ? "pb-5" : "pb-0"
+        className={`mx-auto flex max-w-[1440px] items-center justify-between gap-6 px-[18px] pt-4 transition-[padding] duration-300 md:px-10 md:pt-8 lg:px-[67px] lg:pt-6 ${
+          scrolled || showSearch ? "pb-5" : "pb-0"
         }`}
       >
         <Logo />

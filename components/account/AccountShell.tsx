@@ -28,6 +28,7 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="ac">
+      <div className="ac-view">
       <header className="ac-header">
         <div className="ac-logo"><Logo /></div>
         <a href="#" className="ac-list">List your villa</a>
@@ -68,6 +69,7 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
           <main className="ac-main">{children}</main>
         </div>
       )}
+      </div>
       <Footer />
     </div>
   );

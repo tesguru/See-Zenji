@@ -1,5 +1,6 @@
 :root { --coral: #e5644e; }
 .ac { background: #fff; }
+.ac-view { min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; }
 .ac-header { display: flex; align-items: center; justify-content: flex-end; gap: 28px; padding: 20px 64px; border-bottom: 1px solid var(--line); }
 .ac-logo { margin-right: auto; }
 .ac-list { color: var(--ink); text-decoration: none; font-size: .95rem; font-weight: 500; }
@@ -14,12 +15,12 @@
 .ac-avatar { width: 56px; height: 56px; border-radius: 50%; background: #e1edf1; display: grid; place-items: center; font-weight: 600; font-size: 1.2rem; flex: none; }
 .ac-avatar.sm { width: 28px; height: 28px; font-size: .85rem; display: none; }
 
-.ac-body { display: grid; grid-template-columns: 210px minmax(0, 700px); gap: 56px; justify-content: center; padding: 48px 24px 96px; min-height: 60vh; }
+.ac-body { display: grid; grid-template-columns: 210px minmax(0, 700px); gap: 56px; justify-content: center; padding: 48px 24px 96px; flex: 1; }
 .ac-nav { position: sticky; top: 24px; align-self: start; display: flex; flex-direction: column; gap: 4px; border: 1px solid var(--line); border-radius: 24px; padding: 8px; }
 .ac-nav a { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 14px; color: inherit; text-decoration: none; font-size: .9rem; }
 .ac-nav a[aria-current="page"] { background: var(--soft); }
 .ac-main { min-width: 0; display: flex; flex-direction: column; gap: 16px; }
-.ac-gate { max-width: 420px; margin: 96px auto; padding: 0 24px; text-align: center; display: flex; flex-direction: column; gap: 14px; min-height: 40vh; }
+.ac-gate { max-width: 420px; margin: 96px auto; padding: 0 24px; text-align: center; display: flex; flex-direction: column; gap: 14px; flex: 1; }
 .ac-gate h1 { font-size: 1.6rem; }
 
 .ac-h { font-size: 1.3rem; font-weight: 500; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }

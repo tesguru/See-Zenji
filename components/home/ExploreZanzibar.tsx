@@ -11,7 +11,8 @@ type Villa = {
   area: string;
   text: string;
   price: number;
-  image: string;
+  /** Five photos shown together for this item. */
+  images: string[];
   tint: string;
 };
 
@@ -22,7 +23,13 @@ const VILLAS: Villa[] = [
     area: "Nungwi, North coast",
     text: "A whitewashed villa beside the lagoon with a fenced garden, made for families.",
     price: 350,
-    image: "/images/New%20Hero/Image%201.png",
+    images: [
+      "/images/New%20Hero/Image%201.png",
+      "/images/zanzibar/north-coast.png",
+      "/images/New%20Hero/Image%203.png",
+      "/images/New%20Hero/Image%205.png",
+      "/images/Image%201.png",
+    ],
     tint: "bg-[#b9cdd6]",
   },
   {
@@ -31,7 +38,13 @@ const VILLAS: Villa[] = [
     area: "Paje, East coast",
     text: "Palm-shaded home a short walk from the kite beach in Paje.",
     price: 298,
-    image: "/images/New%20Hero/Image%203.png",
+    images: [
+      "/images/New%20Hero/Image%203.png",
+      "/images/zanzibar/east-coast.png",
+      "/images/New%20Hero/Image%204.png",
+      "/images/Image%203.png",
+      "/images/New%20Hero/Image%201.png",
+    ],
     tint: "bg-[#a9b8a0]",
   },
   {
@@ -40,7 +53,13 @@ const VILLAS: Villa[] = [
     area: "Matemwe, North-east coast",
     text: "Quiet ocean-view villa near Mnemba Atoll with a private pool.",
     price: 420,
-    image: "/images/New%20Hero/Image%204.png",
+    images: [
+      "/images/New%20Hero/Image%204.png",
+      "/images/zanzibar/north-east-coast.png",
+      "/images/New%20Hero/Image%205.png",
+      "/images/Image%204.png",
+      "/images/New%20Hero/Image%203.png",
+    ],
     tint: "bg-[#cfae85]",
   },
   {
@@ -49,7 +68,13 @@ const VILLAS: Villa[] = [
     area: "Kendwa, North coast",
     text: "Sunset bungalow with a shaded courtyard, steps from Kendwa beach.",
     price: 275,
-    image: "/images/New%20Hero/Image%205.png",
+    images: [
+      "/images/New%20Hero/Image%205.png",
+      "/images/zanzibar/north-coast.png",
+      "/images/New%20Hero/Image%201.png",
+      "/images/Image%205.png",
+      "/images/New%20Hero/Image%204.png",
+    ],
     tint: "bg-[#a89c8f]",
   },
   {
@@ -58,7 +83,13 @@ const VILLAS: Villa[] = [
     area: "Jambiani, East coast",
     text: "Beachfront house on the quiet south-east coast with open sea views.",
     price: 510,
-    image: "/images/Image%201.png",
+    images: [
+      "/images/Image%201.png",
+      "/images/zanzibar/east-coast.png",
+      "/images/New%20Hero/Image%203.png",
+      "/images/Image%203.png",
+      "/images/New%20Hero/Image%204.png",
+    ],
     tint: "bg-[#9db7c4]",
   },
   {
@@ -67,21 +98,33 @@ const VILLAS: Villa[] = [
     area: "Stone Town, West",
     text: "Restored Swahili house with carved doors in the heart of Stone Town.",
     price: 240,
-    image: "/images/zanzibar/stone-town-west.png",
+    images: [
+      "/images/zanzibar/stone-town-west.png",
+      "/images/New%20Hero/Image%204.png",
+      "/images/Image%204.png",
+      "/images/Image%201.png",
+      "/images/zanzibar/north-east-coast.png",
+    ],
     tint: "bg-[#a89c8f]",
   },
 ];
 
-/** How much page scroll each extra villa takes on desktop. */
+/** How much page scroll each extra item takes on desktop. */
 const VH_PER_VILLA = 55;
+
+/** The five photo slots shown on desktop: one big, four thin. */
+const PHOTO_SLOTS = 5;
+const SLOT_TINTS = ["bg-[#b9cdd6]", "bg-[#a9b8a0]", "bg-[#cfae85]", "bg-[#a89c8f]", "bg-[#9db7c4]"];
 
 export default function ExploreZanzibar() {
   const sectionRef = useRef<HTMLElement>(null);
   const [active, setActive] = useState(0);
+  /** Which of the five photo slots is big. It stays the same when the item changes. */
+  const [expandedSlot, setExpandedSlot] = useState(0);
   const [pinned, setPinned] = useState(false);
   const current = VILLAS[active];
 
-  // Desktop pins the section and turns page scroll into a walk through every villa.
+  // Desktop pins the section and turns page scroll into a walk through every item.
   // Small screens and reduced-motion visitors keep the normal stacked layout.
   useEffect(() => {
     const wide = window.matchMedia("(min-width: 1024px)");
@@ -96,7 +139,7 @@ export default function ExploreZanzibar() {
     };
   }, []);
 
-  // Pinned mode: follow the page scroll and open one villa after another.
+  // Pinned mode: follow the page scroll and open one item after another.
   useEffect(() => {
     if (!pinned) return;
     const section = sectionRef.current;
@@ -105,7 +148,9 @@ export default function ExploreZanzibar() {
     let frame = 0;
     const update = () => {
       frame = 0;
-      const total = section.offsetHeight - window.innerHeight;
+      // The last 100svh of pinned travel is when the next section slides over
+      // this one. Finish the item walk before the cover starts.
+      const total = section.offsetHeight - window.innerHeight * 2;
       const progress = total > 0 ? Math.min(1, Math.max(0, -section.getBoundingClientRect().top / total)) : 0;
       const next = Math.min(VILLAS.length - 1, Math.floor(progress * VILLAS.length));
       setActive((prev) => (prev === next ? prev : next));
@@ -123,17 +168,6 @@ export default function ExploreZanzibar() {
     };
   }, [pinned]);
 
-  // Clicking a panel brings the page to the matching stop on desktop.
-  const openVilla = (index: number) => {
-    const section = sectionRef.current;
-    if (pinned && section) {
-      const total = section.offsetHeight - window.innerHeight;
-      const top = section.getBoundingClientRect().top + window.scrollY;
-      window.scrollTo({ top: top + total * ((index + 0.5) / VILLAS.length), behavior: "smooth" });
-    }
-    setActive(index);
-  };
-
   return (
     <section
       ref={sectionRef}
@@ -141,7 +175,8 @@ export default function ExploreZanzibar() {
       className="relative bg-[#f0e3d0]"
       style={pinned ? { height: `calc(100svh + ${(VILLAS.length - 1) * VH_PER_VILLA}vh)` } : undefined}
     >
-      <div className={pinned ? "sticky top-0 flex h-[100svh] items-center overflow-hidden" : ""}>
+      {/* Leave room for the sticky navbar so the heading is never cut off. */}
+      <div className={pinned ? "sticky top-0 flex h-[100svh] items-center overflow-hidden pt-[100px]" : ""}>
         <div className={`mx-auto w-full max-w-[1512px] px-[18px] md:px-10 lg:px-[70px] ${pinned ? "py-6" : "py-12 lg:py-[88px]"}`}>
           <Reveal as="h2" className="text-center text-2xl font-semibold md:text-[40px]">
             <span id="explore-heading">
@@ -152,22 +187,31 @@ export default function ExploreZanzibar() {
             Beyond your stay, discover more villas and the places that make the island worth exploring.
           </Reveal>
 
-          {/* Mobile and tablet: one card per villa */}
+          {/* Mobile and tablet: each item shows its five photos in a swipe row */}
           <ul className={`mt-8 grid gap-12 md:grid-cols-2 md:gap-x-6 ${pinned ? "hidden" : "lg:hidden"}`}>
             {VILLAS.map((villa, i) => (
-              <Reveal as="li" key={villa.id} delay={i * 80}>
-                <div className={`relative aspect-[3/2] overflow-hidden rounded-3xl ${villa.tint}`}>
-                  <Image src={villa.image} alt={villa.name} fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover" />
+              <Reveal as="li" key={villa.id} delay={i * 80} className="min-w-0">
+                <div className="-mx-[18px] snap-x snap-mandatory overflow-x-auto px-[18px] [scrollbar-width:none] md:mx-0 md:px-0 [&::-webkit-scrollbar]:hidden">
+                  <div className="flex w-max gap-3">
+                    {villa.images.map((src, photo) => (
+                      <div
+                        key={`${villa.id}-${photo}`}
+                        className={`relative aspect-[3/2] w-[calc(100vw-72px)] shrink-0 snap-center overflow-hidden rounded-3xl md:w-[calc(50vw-52px)] ${villa.tint}`}
+                      >
+                        <Image src={src} alt={`${villa.name} photo ${photo + 1}`} fill sizes="(min-width: 768px) 45vw, 90vw" className="object-cover" />
+                      </div>
+                    ))}
+                  </div>
                 </div>
                 <VillaDetails villa={villa} />
               </Reveal>
             ))}
           </ul>
 
-          {/* Desktop: details on the left, expanding villa panels on the right */}
+          {/* Desktop: details on the left, five photos of the same item on the right */}
           <div
             className={`hidden grid-cols-[376px_1fr] gap-10 lg:grid ${
-              pinned ? "mt-8 h-[min(580px,calc(100svh-290px))]" : "mt-20 h-[580px]"
+              pinned ? "mt-8 h-[min(580px,calc(100svh-360px))]" : "mt-20 h-[580px]"
             }`}
           >
             <div className="relative pr-6">
@@ -183,21 +227,35 @@ export default function ExploreZanzibar() {
             </div>
 
             <div className="flex min-w-0 gap-2">
-              {VILLAS.map((villa, i) => (
+              {Array.from({ length: PHOTO_SLOTS }, (_, slot) => (
                 <button
-                  key={villa.id}
+                  key={slot}
                   type="button"
-                  onClick={() => openVilla(i)}
-                  aria-pressed={i === active}
-                  aria-label={villa.name}
-                  className={`relative overflow-hidden rounded-[32px] transition-[flex-grow,flex-basis] duration-500 ease-out motion-reduce:transition-none ${villa.tint} ${
-                    i === active ? "min-w-0 grow basis-0" : "shrink-0 grow-0 basis-10"
+                  onClick={() => setExpandedSlot(slot)}
+                  aria-pressed={slot === expandedSlot}
+                  aria-label={`${current.name} photo ${slot + 1}`}
+                  className={`relative overflow-hidden rounded-[32px] transition-[flex-grow,flex-basis] duration-500 ease-out motion-reduce:transition-none ${SLOT_TINTS[slot]} ${
+                    slot === expandedSlot ? "min-w-0 grow basis-0" : "shrink-0 grow-0 basis-10"
                   }`}
                 >
-                  <Image src={villa.image} alt="" fill sizes="55vw" className="object-cover" />
+                  {/* Every item's photo for this slot sits ready, and fades in when the item changes. */}
+                  {VILLAS.map((villa, i) => (
+                    <Image
+                      key={villa.id}
+                      src={villa.images[slot]}
+                      alt={i === active ? `${villa.name} photo ${slot + 1}` : ""}
+                      fill
+                      sizes={slot === expandedSlot ? "55vw" : "10vw"}
+                      className={`object-cover transition-opacity duration-500 motion-reduce:transition-none ${
+                        i === active ? "opacity-100" : "opacity-0"
+                      }`}
+                    />
+                  ))}
                   <span
                     aria-hidden="true"
-                    className={`absolute inset-0 bg-black transition-opacity duration-500 ${i === active ? "opacity-0" : "opacity-20"}`}
+                    className={`pointer-events-none absolute inset-0 bg-black transition-opacity duration-500 ${
+                      slot === expandedSlot ? "opacity-0" : "opacity-20"
+                    }`}
                   />
                 </button>
               ))}

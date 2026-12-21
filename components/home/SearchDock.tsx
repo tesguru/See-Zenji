@@ -15,11 +15,14 @@ type DockValue = {
   summary: DockSummary;
   /** True when the page's own search bar has scrolled behind the navbar. */
   anchorHidden: boolean;
+  /** True while the mobile navbar is hidden below the top edge. */
+  navHidden: boolean;
   expand: (field?: DockField) => void;
   collapse: () => void;
   clearRequest: () => void;
   setSummary: (summary: DockSummary) => void;
   setAnchorHidden: (hidden: boolean) => void;
+  setNavHidden: (hidden: boolean) => void;
 };
 
 const SearchDockContext = createContext<DockValue | null>(null);
@@ -31,6 +34,7 @@ export function SearchDockProvider({ children }: { children: ReactNode }) {
   const [request, setRequest] = useState<DockField | null>(null);
   const [summary, setSummaryState] = useState<DockSummary>(EMPTY);
   const [anchorHidden, setAnchorHiddenState] = useState(false);
+  const [navHidden, setNavHiddenState] = useState(false);
 
   const expand = useCallback((field?: DockField) => {
     setRequest(field ?? null);
@@ -51,9 +55,14 @@ export function SearchDockProvider({ children }: { children: ReactNode }) {
 
   const setAnchorHidden = useCallback((hidden: boolean) => setAnchorHiddenState(hidden), []);
 
+  const setNavHidden = useCallback(
+    (hidden: boolean) => setNavHiddenState((current) => (current === hidden ? current : hidden)),
+    [],
+  );
+
   const value = useMemo(
-    () => ({ expanded, request, summary, anchorHidden, expand, collapse, clearRequest, setSummary, setAnchorHidden }),
-    [expanded, request, summary, anchorHidden, expand, collapse, clearRequest, setSummary, setAnchorHidden],
+    () => ({ expanded, request, summary, anchorHidden, navHidden, expand, collapse, clearRequest, setSummary, setAnchorHidden, setNavHidden }),
+    [expanded, request, summary, anchorHidden, navHidden, expand, collapse, clearRequest, setSummary, setAnchorHidden, setNavHidden],
   );
 
   return <SearchDockContext.Provider value={value}>{children}</SearchDockContext.Provider>;
