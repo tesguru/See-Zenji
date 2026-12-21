@@ -3,10 +3,11 @@
 import { useEffect, useRef } from "react";
 import { LuX } from "react-icons/lu";
 
-export default function Modal({ title, open, onClose, children }: {
+export default function Modal({ title, open, onClose, widthClass = "w-[min(900px,calc(100vw-24px))]", children }: {
   title: string;
   open: boolean;
   onClose: () => void;
+  widthClass?: string;
   children: React.ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -23,7 +24,7 @@ export default function Modal({ title, open, onClose, children }: {
       aria-label={title}
       onClose={onClose}
       onClick={(e) => e.target === e.currentTarget && onClose()}
-      className="m-auto max-h-[90dvh] w-[min(900px,calc(100vw-24px))] max-w-none overflow-y-auto rounded-3xl p-0 text-[#1d2125] backdrop:bg-black/60"
+      className={`m-auto max-h-[90dvh] ${widthClass} max-w-none overflow-y-auto rounded-3xl p-0 text-[#1d2125] backdrop:bg-black/60`}
     >
       <div className="p-5 md:p-8">
         <div className="flex items-center justify-between gap-4">

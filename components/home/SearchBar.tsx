@@ -62,6 +62,7 @@ export default function SearchBar({
   const dockCollapse = dock?.collapse;
   const clearRequest = dock?.clearRequest;
   const setDockSummary = dock?.setSummary;
+  const setAnchorHidden = dock?.setAnchorHidden;
 
   const count = totalGuests(guests);
   // "Dec 24 – 28" when both dates are in one month, else "Dec 24 – Jan 2".
@@ -83,12 +84,24 @@ export default function SearchBar({
   }, []);
 
   // Small screens have no compact navbar bar, so the bar pins itself there.
+  // The navbar pill waits until this bar has fully slid behind the navbar.
   useEffect(() => {
-    const onScroll = () => setStuck((anchorRef.current?.getBoundingClientRect().top ?? 0) < 0);
+    const onScroll = () => {
+      const anchor = anchorRef.current;
+      if (!anchor) return;
+      const rect = anchor.getBoundingClientRect();
+      const headerBottom = document.querySelector("header")?.getBoundingClientRect().bottom ?? 0;
+      setStuck(rect.top < 0);
+      setAnchorHidden?.(rect.bottom <= headerBottom + 1);
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [setAnchorHidden]);
 
   // Keep the navbar's compact bar in sync with the chosen values.
   useEffect(() => {
@@ -140,9 +153,29 @@ export default function SearchBar({
     return () => document.removeEventListener("keydown", onKey);
   }, [isMobile, active, close]);
 
-  const toggle = (field: Field) => setActive((current) => (current === field ? null : field));
+  // On desktop, Escape also closes the open bar when no field panel is open.
+  // (With a panel open, useDismiss below handles Escape.)
+  useEffect(() => {
+    if (!expanded || isMobile || active) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && close();
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [expanded, isMobile, active, close]);
+
+  // Clicking a field in the hero bar on desktop lifts the bar to the top of the screen
+  // and hides the navbar, the same way the navbar pill does after you scroll.
+  const toggle = (field: Field) => {
+    if (active === field) {
+      setActive(null);
+      if (!isMobile) dockCollapse?.();
+      return;
+    }
+    if (!isMobile && !expanded) dock?.expand();
+    setActive(field);
+  };
 
   const openWhere = () => {
+    if (!isMobile && !expanded) dock?.expand();
     setQuery("");
     setRecent(readRecent());
     setActive("where");
@@ -197,7 +230,7 @@ export default function SearchBar({
 
   const pinned = expanded || (stuck && isMobile && pinMobile && !overlay);
   const barInset = pinned
-    ? "fixed inset-x-0 z-40 border-b border-line bg-white/95 px-[18px] pt-2 pb-4 backdrop-blur md:px-10 md:pt-[18px] md:pb-7"
+    ? "fixed inset-x-0 z-40 border-b border-line bg-white/95 px-[18px] pt-2 pb-4 shadow-[0_16px_40px_rgba(29,33,37,0.10)] backdrop-blur md:px-10 md:pt-[18px] md:pb-7"
     : "relative z-40";
 
   // The mobile sheet must live at the page root. Inside the page it sits
@@ -206,8 +239,11 @@ export default function SearchBar({
   // An overlay bar holds no space: it only appears when the pill opens it.
   return (
     <>
+    {expanded && !isMobile && (
+      <div aria-hidden="true" onClick={close} className="fixed inset-0 z-30 bg-black/30" />
+    )}
     <div ref={anchorRef} className={overlay ? "" : flush ? "h-[76px] md:h-[88px]" : "mt-7 h-[76px] md:mt-9 md:h-[88px]"}>
-      <div className={barInset} style={pinned ? { top: navH } : undefined}>
+      <div className={barInset} style={pinned ? { top: expanded && !isMobile ? 0 : navH } : undefined}>
         {(!overlay || expanded) && (
         <form
           ref={ref}

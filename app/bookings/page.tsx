@@ -14,7 +14,7 @@ import LocationRules from "./ui/LocationRules";
 import MobileBookingBar from "./ui/MobileBookingBar";
 import VillaHeader from "./ui/VillaHeader";
 
-type Params = { searchParams: Promise<{ villa?: string }> };
+type Params = { searchParams: Promise<{ villa?: string; checkIn?: string; checkOut?: string; guests?: string }> };
 
 /** Finds the villa chosen on the search page, then fills in the detail view. */
 function selectedVilla(id?: string) {
@@ -56,10 +56,16 @@ export async function generateMetadata({ searchParams }: Params): Promise<Metada
   };
 }
 
+const isDate = (value: string) => /^\d{4}-\d{2}-\d{2}$/.test(value);
+
 export default async function BookingPage({ searchParams }: Params) {
-  const { villa: id } = await searchParams;
+  const { villa: id, checkIn: rawIn, checkOut: rawOut, guests: rawGuests } = await searchParams;
   const villa = selectedVilla(id);
   if (!villa) notFound();
+
+  const datesValid = Boolean(rawIn && rawOut && isDate(rawIn) && isDate(rawOut) && rawOut > rawIn);
+  const guestCount = Number(rawGuests);
+  const initialGuests = Number.isInteger(guestCount) && guestCount > 0 ? Math.min(guestCount, villa.guests) : undefined;
 
   return (
     <SearchDockProvider>
@@ -98,7 +104,7 @@ export default async function BookingPage({ searchParams }: Params) {
           {/* Desktop only. Mobile and tablet use MobileBookingBar. */}
           <aside aria-label="Book this villa" className="hidden lg:block">
             <div className="lg:sticky lg:top-28">
-              <BookingCard price={villa.price} maxGuests={villa.guests} />
+              <BookingCard price={villa.price} maxGuests={villa.guests} initialCheckIn={datesValid ? rawIn : undefined} initialCheckOut={datesValid ? rawOut : undefined} initialGuests={initialGuests} />
             </div>
           </aside>
 
@@ -108,7 +114,7 @@ export default async function BookingPage({ searchParams }: Params) {
         </div>
       </main>
 
-      <MobileBookingBar price={villa.price} maxGuests={villa.guests} />
+      <MobileBookingBar price={villa.price} maxGuests={villa.guests} initialCheckIn={datesValid ? rawIn : undefined} initialCheckOut={datesValid ? rawOut : undefined} initialGuests={initialGuests} />
       <Footer />
     </SearchDockProvider>
   );

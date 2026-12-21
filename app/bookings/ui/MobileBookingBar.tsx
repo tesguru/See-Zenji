@@ -5,7 +5,10 @@ import BookingCard from "./BookingCard";
 import Modal from "./Modal";
 
 /** Fixed price bar for mobile and tablet. The button opens the date and guest form. */
-export default function MobileBookingBar({ price, maxGuests }: { price: number; maxGuests: number }) {
+export default function MobileBookingBar({ price, maxGuests, initialCheckIn, initialCheckOut, initialGuests }: {
+  price: number; maxGuests: number;
+  initialCheckIn?: string; initialCheckOut?: string; initialGuests?: number;
+}) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -31,7 +34,7 @@ export default function MobileBookingBar({ price, maxGuests }: { price: number; 
       </div>
 
       <Modal title="Book this villa" open={open} onClose={() => setOpen(false)}>
-        <BookingCard price={price} maxGuests={maxGuests} />
+        <BookingCard price={price} maxGuests={maxGuests} initialCheckIn={initialCheckIn} initialCheckOut={initialCheckOut} initialGuests={initialGuests} />
       </Modal>
     </div>
   );

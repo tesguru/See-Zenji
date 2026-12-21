@@ -31,17 +31,29 @@ export default function Navbar({ alwaysPill = false }: { alwaysPill?: boolean } 
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  const expanded = dock?.expanded ?? false;
+  const heroHidden = dock?.anchorHidden ?? false;
+
+  // On the landing page the pill waits until the hero search has scrolled away.
+  // Pages without a hero keep the pill in the navbar at all times.
+  const searchGone = alwaysPill || (isHome ? heroHidden : scrolled);
+
   // Back at the top, the wide bar belongs to the hero again.
   const collapse = dock?.collapse;
   useEffect(() => {
-    if (!scrolled && !alwaysPill) collapse?.();
-  }, [scrolled, alwaysPill, collapse]);
+    if (!searchGone) collapse?.();
+  }, [searchGone, collapse]);
 
-  // Pages without a hero keep the pill in the navbar at all times.
-  const showSearch = (scrolled || alwaysPill) && Boolean(dock);
+  // While the big bar is open under the navbar, it replaces the pill.
+  const showSearch = Boolean(dock) && searchGone && !expanded;
 
   return (
-    <header className={`sticky top-0 z-50 ${headerBg}`}>
+    <header
+      className={`sticky top-0 z-50 ${headerBg} ${
+        // The big search bar takes the top of the screen on desktop, so the navbar steps aside.
+        expanded ? "md:invisible md:pointer-events-none" : ""
+      }`}
+    >
       <div
         className={`mx-auto flex max-w-[1440px] items-center justify-between gap-6 px-[18px] pt-8 transition-[padding] duration-300 md:px-10 lg:px-[67px] lg:pt-6 ${
           scrolled ? "pb-5" : "pb-0"

@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Filters, Query, noFilters, noQuery, search } from "@/lib/search";
 import { FilterDialog } from "@/components/search/FilterDialog";
-import { Footer } from "@/components/search/SearchFooter";
+import Footer from "@/components/home/Footer";
 import { VillaCard } from "@/components/search/VillaCard";
 import { VillaMap } from "@/components/search/VillaMap";
 import Navbar from "@/components/home/Navbar";
@@ -100,7 +100,7 @@ export default function SearchPage() {
           )}
           <div className="s-grid">
             {results.slice(0, shown).map((v) => (
-              <VillaCard key={v.id} villa={v} saved={saved.includes(v.id)} onSave={() => save(v.id)} active={v.id === selected} />
+              <VillaCard key={v.id} villa={v} query={query} saved={saved.includes(v.id)} onSave={() => save(v.id)} active={v.id === selected} />
             ))}
           </div>
           {shown < results.length && <button type="button" className="s-chip s-more" onClick={() => setShown(shown + PAGE)}>Show more villas</button>}

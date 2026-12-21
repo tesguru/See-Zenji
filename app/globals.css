@@ -44,8 +44,8 @@
   color: var(--ink);
 }
 .booking-flow { background: #fff; }
-.booking-flow h1 { font-size: 2.4rem; line-height: 1.2; }
-.booking-flow h2 { font-size: 1.25rem; }
+.booking-flow h1 { font-size: 1.9rem; line-height: 1.2; font-weight: 500; }
+.booking-flow h2 { font-size: 1.25rem; font-weight: 500; }
 .booking-flow h3 { font-size: 1.05rem; }
 .booking-flow hr { border: 0; border-top: 1px solid var(--line); }
 .booking-flow .muted { color: var(--muted); }
