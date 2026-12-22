@@ -11,7 +11,7 @@ type Villa = {
   area: string;
   text: string;
   price: number;
-  /** Five photos shown together for this item. */
+  /** Five photos shown together on desktop for each item. */
   images: string[];
   tint: string;
 };
@@ -189,9 +189,16 @@ export default function ExploreZanzibar() {
             Beyond your stay, discover more villas and the places that make the island worth exploring.
           </Reveal>
 
-          {/* Mobile and tablet: one hero-style carousel. Each photo is one villa. */}
+          {/* Mobile and tablet: one hero-style carousel for each villa */}
           <div className={pinned ? "hidden" : "lg:hidden"}>
-            <VillaCarousel />
+            <ul className="mt-8 grid gap-12">
+              {VILLAS.map((villa, i) => (
+                <Reveal as="li" key={villa.id} delay={i * 80} className="min-w-0">
+                  <PhotoSlots villa={villa} />
+                  <VillaDetails villa={villa} />
+                </Reveal>
+              ))}
+            </ul>
           </div>
 
           {/* Desktop: details on the left, five photos of the same item on the right */}
@@ -261,8 +268,9 @@ export default function ExploreZanzibar() {
   );
 }
 
-function VillaCarousel() {
-  const [active, setActive] = useState(0);
+function PhotoSlots({ villa }: { villa: Villa }) {
+  const photos = villa.images.slice(0, 4);
+  const [open, setOpen] = useState(0);
   const [paused, setPaused] = useState(false);
 
   useEffect(() => {
@@ -270,74 +278,63 @@ function VillaCarousel() {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
     if (reduce.matches) return;
     const id = window.setInterval(() => {
-      setActive((i) => (i + 1) % VILLAS.length);
+      setOpen((i) => (i + 1) % photos.length);
     }, 3200);
     return () => window.clearInterval(id);
-  }, [paused]);
+  }, [paused, photos.length]);
 
-  const current = VILLAS[active];
   return (
-    <div className="mt-8">
-      <div
-        className="flex h-[238px] gap-2 md:h-[333px]"
-        onPointerEnter={(e) => {
-          if (e.pointerType !== "touch") setPaused(true);
-        }}
-        onPointerLeave={(e) => {
-          if (e.pointerType !== "touch") setPaused(false);
-        }}
-        onTouchStart={() => setPaused(true)}
-        onTouchEnd={() => setPaused(false)}
-        onTouchCancel={() => setPaused(false)}
-        onFocusCapture={() => setPaused(true)}
-        onBlurCapture={() => setPaused(false)}
-      >
-        {VILLAS.map((villa, i) => {
-          const selected = i === active;
-          return (
-            <button
-              key={villa.id}
-              type="button"
-              onClick={() => setActive(i)}
-              onPointerEnter={(e) => {
-                // Mouse hover opens the photo. Touch opens it on tap instead.
-                if (e.pointerType !== "touch" && !selected) setActive(i);
-              }}
-              aria-pressed={selected}
-              aria-label={villa.name}
-              className={`group relative overflow-hidden transition-[flex-grow,flex-basis,border-radius,opacity,transform,box-shadow] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none hover:-translate-y-0.5 hover:shadow-[0_16px_40px_rgba(29,33,37,0.12)] ${villa.tint} ${
-                selected
-                  ? "min-w-0 grow basis-0 rounded-[28px]"
-                  : "shrink-0 grow-0 basis-5 rounded-[28px] md:basis-10"
+    <div
+      className="flex h-[238px] gap-2 md:h-[333px]"
+      onPointerEnter={(e) => {
+        if (e.pointerType !== "touch") setPaused(true);
+      }}
+      onPointerLeave={(e) => {
+        if (e.pointerType !== "touch") setPaused(false);
+      }}
+      onTouchStart={() => setPaused(true)}
+      onTouchEnd={() => setPaused(false)}
+      onTouchCancel={() => setPaused(false)}
+      onFocusCapture={() => setPaused(true)}
+      onBlurCapture={() => setPaused(false)}
+    >
+      {photos.map((src, slot) => {
+        const selected = slot === open;
+        return (
+          <button
+            key={`${villa.id}-${slot}`}
+            type="button"
+            onClick={() => setOpen(slot)}
+            onPointerEnter={(e) => {
+              // Mouse hover opens the photo. Touch opens it on tap instead.
+              if (e.pointerType !== "touch" && !selected) setOpen(slot);
+            }}
+            aria-pressed={selected}
+            aria-label={`${villa.name} photo ${slot + 1}`}
+            className={`group relative overflow-hidden transition-[flex-grow,flex-basis,border-radius,opacity,transform,box-shadow] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none hover:-translate-y-0.5 hover:shadow-[0_16px_40px_rgba(29,33,37,0.12)] ${villa.tint} ${
+              selected
+                ? "min-w-0 grow basis-0 rounded-[28px]"
+                : "shrink-0 grow-0 basis-7 rounded-[28px] md:basis-[57px]"
+            }`}
+          >
+            <Image
+              src={src}
+              alt={`${villa.name} photo ${slot + 1}`}
+              fill
+              sizes="(min-width: 768px) 75vw, 70vw"
+              className={`object-cover transition-transform duration-[1200ms] ease-out ${
+                selected ? "scale-100" : "scale-[1.03] group-hover:scale-[1.05]"
               }`}
-            >
-              <Image
-                src={villa.images[0]}
-                alt={villa.name}
-                fill
-                sizes="(min-width: 768px) 60vw, 55vw"
-                className={`object-cover transition-transform duration-[1200ms] ease-out ${
-                  selected ? "scale-100" : "scale-[1.03] group-hover:scale-[1.05]"
-                }`}
-              />
-              <span
-                aria-hidden="true"
-                className={`pointer-events-none absolute inset-0 bg-black transition-opacity duration-500 ${
-                  selected ? "opacity-0" : "opacity-15"
-                }`}
-              />
-              {selected && (
-                <span className="absolute top-4 left-4 rounded-full bg-black/80 px-3 py-1 text-sm whitespace-nowrap text-white md:top-5 md:left-5">
-                  {villa.name}
-                </span>
-              )}
-            </button>
-          );
-        })}
-      </div>
-      <div aria-live="polite">
-        <VillaDetails villa={current} />
-      </div>
+            />
+            <span
+              aria-hidden="true"
+              className={`pointer-events-none absolute inset-0 bg-black transition-opacity duration-500 ${
+                selected ? "opacity-0" : "opacity-15"
+              }`}
+            />
+          </button>
+        );
+      })}
     </div>
   );
 }
@@ -348,12 +345,11 @@ function VillaDetails({ villa }: { villa: Villa }) {
       <h3 className="mt-4 text-base font-semibold lg:mt-0 lg:text-2xl">{villa.name}</h3>
       <p className="mt-1 text-sm text-[#555b60] lg:text-[15px]">{villa.area}</p>
       <p className="mt-2 text-sm leading-[1.6] text-[#555b60] lg:text-base">{villa.text}</p>
-      <p className="mt-3 text-sm font-medium lg:text-base">From ${villa.price}/night</p>
       <Link
         href={`/bookings?villa=${villa.id}`}
         className="group mt-5 inline-flex h-12 items-center gap-2.5 rounded-full bg-navy px-6 text-sm text-white transition-all duration-300 hover:-translate-y-0.5 hover:bg-ink hover:shadow-[0_10px_24px_rgba(51,67,79,0.28)] lg:mt-7 lg:h-14 lg:text-[15px]"
       >
-        View villa
+        Show villas
         <svg viewBox="0 0 16 12" className="h-2.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
           <path d="M0 6h14M9.5 1.5 14 6l-4.5 4.5" />
         </svg>
