@@ -84,8 +84,8 @@ const VILLAS: Villa[] = [
     text: "Beachfront house on the quiet south-east coast with open sea views.",
     price: 510,
     images: [
-      "/images/Image%201.png",
       "/images/zanzibar/east-coast.png",
+      "/images/Image%201.png",
       "/images/New%20Hero/Image%203.png",
       "/images/Image%203.png",
       "/images/New%20Hero/Image%204.png",
@@ -99,11 +99,11 @@ const VILLAS: Villa[] = [
     text: "Restored Swahili house with carved doors in the heart of Stone Town.",
     price: 240,
     images: [
-      "/images/zanzibar/stone-town-west.png",
+      "/images/zanzibar/north-east-coast.png",
       "/images/New%20Hero/Image%204.png",
       "/images/Image%204.png",
       "/images/Image%201.png",
-      "/images/zanzibar/north-east-coast.png",
+      "/images/zanzibar/stone-town-west.png",
     ],
     tint: "bg-[#a89c8f]",
   },
@@ -189,26 +189,10 @@ export default function ExploreZanzibar() {
             Beyond your stay, discover more villas and the places that make the island worth exploring.
           </Reveal>
 
-          {/* Mobile and tablet: each item shows its five photos in a swipe row */}
-          <ul className={`mt-8 grid gap-12 md:grid-cols-2 md:gap-x-6 ${pinned ? "hidden" : "lg:hidden"}`}>
-            {VILLAS.map((villa, i) => (
-              <Reveal as="li" key={villa.id} delay={i * 80} className="min-w-0">
-                <div className="-mx-[18px] snap-x snap-mandatory overflow-x-auto px-[18px] [scrollbar-width:none] md:mx-0 md:px-0 [&::-webkit-scrollbar]:hidden">
-                  <div className="flex w-max gap-3">
-                    {villa.images.map((src, photo) => (
-                      <div
-                        key={`${villa.id}-${photo}`}
-                        className={`relative aspect-[3/2] w-[calc(100vw-72px)] shrink-0 snap-center overflow-hidden rounded-3xl md:w-[calc(50vw-52px)] ${villa.tint}`}
-                      >
-                        <Image src={src} alt={`${villa.name} photo ${photo + 1}`} fill sizes="(min-width: 768px) 45vw, 90vw" className="object-cover" />
-                      </div>
-                    ))}
-                  </div>
-                </div>
-                <VillaDetails villa={villa} />
-              </Reveal>
-            ))}
-          </ul>
+          {/* Mobile and tablet: one hero-style carousel. Each photo is one villa. */}
+          <div className={pinned ? "hidden" : "lg:hidden"}>
+            <VillaCarousel />
+          </div>
 
           {/* Desktop: details on the left, five photos of the same item on the right */}
           <div
@@ -274,6 +258,87 @@ export default function ExploreZanzibar() {
         </div>
       </div>
     </section>
+  );
+}
+
+function VillaCarousel() {
+  const [active, setActive] = useState(0);
+  const [paused, setPaused] = useState(false);
+
+  useEffect(() => {
+    if (paused) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (reduce.matches) return;
+    const id = window.setInterval(() => {
+      setActive((i) => (i + 1) % VILLAS.length);
+    }, 3200);
+    return () => window.clearInterval(id);
+  }, [paused]);
+
+  const current = VILLAS[active];
+  return (
+    <div className="mt-8">
+      <div
+        className="flex h-[238px] gap-2 md:h-[333px]"
+        onPointerEnter={(e) => {
+          if (e.pointerType !== "touch") setPaused(true);
+        }}
+        onPointerLeave={(e) => {
+          if (e.pointerType !== "touch") setPaused(false);
+        }}
+        onTouchStart={() => setPaused(true)}
+        onTouchEnd={() => setPaused(false)}
+        onTouchCancel={() => setPaused(false)}
+        onFocusCapture={() => setPaused(true)}
+        onBlurCapture={() => setPaused(false)}
+      >
+        {VILLAS.map((villa, i) => {
+          const selected = i === active;
+          return (
+            <button
+              key={villa.id}
+              type="button"
+              onClick={() => setActive(i)}
+              onPointerEnter={(e) => {
+                // Mouse hover opens the photo. Touch opens it on tap instead.
+                if (e.pointerType !== "touch" && !selected) setActive(i);
+              }}
+              aria-pressed={selected}
+              aria-label={villa.name}
+              className={`group relative overflow-hidden transition-[flex-grow,flex-basis,border-radius,opacity,transform,box-shadow] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none hover:-translate-y-0.5 hover:shadow-[0_16px_40px_rgba(29,33,37,0.12)] ${villa.tint} ${
+                selected
+                  ? "min-w-0 grow basis-0 rounded-[28px]"
+                  : "shrink-0 grow-0 basis-5 rounded-[28px] md:basis-10"
+              }`}
+            >
+              <Image
+                src={villa.images[0]}
+                alt={villa.name}
+                fill
+                sizes="(min-width: 768px) 60vw, 55vw"
+                className={`object-cover transition-transform duration-[1200ms] ease-out ${
+                  selected ? "scale-100" : "scale-[1.03] group-hover:scale-[1.05]"
+                }`}
+              />
+              <span
+                aria-hidden="true"
+                className={`pointer-events-none absolute inset-0 bg-black transition-opacity duration-500 ${
+                  selected ? "opacity-0" : "opacity-15"
+                }`}
+              />
+              {selected && (
+                <span className="absolute top-4 left-4 rounded-full bg-black/80 px-3 py-1 text-sm whitespace-nowrap text-white md:top-5 md:left-5">
+                  {villa.name}
+                </span>
+              )}
+            </button>
+          );
+        })}
+      </div>
+      <div aria-live="polite">
+        <VillaDetails villa={current} />
+      </div>
+    </div>
   );
 }
 

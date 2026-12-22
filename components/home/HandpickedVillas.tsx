@@ -98,7 +98,7 @@ export default function HandpickedVillas() {
 
         <div
           ref={viewportRef}
-          className="mt-5 snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] md:mt-9 md:scroll-px-10 lg:scroll-px-[67px] [&::-webkit-scrollbar]:hidden"
+          className="mt-5 snap-x snap-mandatory scroll-px-[18px] overflow-x-auto [scrollbar-width:none] md:mt-9 md:scroll-px-10 lg:scroll-px-[67px] [&::-webkit-scrollbar]:hidden"
         >
           <ul ref={trackRef} className={`flex w-max gap-3 md:gap-4 ${gutter}`}>
             {VILLAS.map((villa) => {
