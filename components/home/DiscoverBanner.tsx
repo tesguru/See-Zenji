@@ -59,7 +59,7 @@ export default function DiscoverBanner() {
             className="group mt-6 inline-flex h-[54px] items-center gap-2.5 rounded-full border border-white px-6 text-[15px] text-white transition hover:bg-white hover:text-ink"
           >
             Discover Zanzibar
-            <svg viewBox="0 0 16 12" className="w-3.5 transition-transform duration-300 group-hover:translate-x-1" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+            <svg viewBox="0 0 16 12" className="h-2.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
               <path d="M0 6h14M9.5 1.5 14 6l-4.5 4.5" />
             </svg>
           </Link>

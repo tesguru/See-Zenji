@@ -60,7 +60,7 @@ export default function VillaSpecialist() {
                     </option>
                   ))}
                 </select>
-                <svg viewBox="0 0 12 8" className="pointer-events-none absolute top-1/2 right-4 w-3 -translate-y-1/2 text-muted" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+                <svg viewBox="0 0 12 8" className="pointer-events-none absolute top-1/2 right-4 h-2 w-3 -translate-y-1/2 text-muted" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
                   <path d="m1 1.5 5 5 5-5" />
                 </svg>
               </div>

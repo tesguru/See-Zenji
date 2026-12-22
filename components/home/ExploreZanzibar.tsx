@@ -122,6 +122,8 @@ export default function ExploreZanzibar() {
   /** Which of the five photo slots is big. It stays the same when the item changes. */
   const [expandedSlot, setExpandedSlot] = useState(0);
   const [pinned, setPinned] = useState(false);
+  /** True while the pointer is over the photos, so the automatic walk waits. */
+  const [interrupted, setInterrupted] = useState(false);
   const current = VILLAS[active];
 
   // Desktop pins the section and turns page scroll into a walk through every item.
@@ -141,7 +143,7 @@ export default function ExploreZanzibar() {
 
   // Pinned mode: follow the page scroll and open one item after another.
   useEffect(() => {
-    if (!pinned) return;
+    if (!pinned || interrupted) return;
     const section = sectionRef.current;
     if (!section) return;
 
@@ -166,7 +168,7 @@ export default function ExploreZanzibar() {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
     };
-  }, [pinned]);
+  }, [pinned, interrupted]);
 
   return (
     <section
@@ -232,6 +234,14 @@ export default function ExploreZanzibar() {
                   key={slot}
                   type="button"
                   onClick={() => setExpandedSlot(slot)}
+                  onMouseEnter={() => {
+                    // Hovering a minimized photo pauses the automatic walk and opens it.
+                    if (slot !== expandedSlot) {
+                      setExpandedSlot(slot);
+                      setInterrupted(true);
+                    }
+                  }}
+                  onMouseLeave={() => setInterrupted(false)}
                   aria-pressed={slot === expandedSlot}
                   aria-label={`${current.name} photo ${slot + 1}`}
                   className={`relative overflow-hidden rounded-[32px] transition-[flex-grow,flex-basis] duration-500 ease-out motion-reduce:transition-none ${SLOT_TINTS[slot]} ${
@@ -279,7 +289,7 @@ function VillaDetails({ villa }: { villa: Villa }) {
         className="group mt-5 inline-flex h-12 items-center gap-2.5 rounded-full bg-navy px-6 text-sm text-white transition-all duration-300 hover:-translate-y-0.5 hover:bg-ink hover:shadow-[0_10px_24px_rgba(51,67,79,0.28)] lg:mt-7 lg:h-14 lg:text-[15px]"
       >
         View villa
-        <svg viewBox="0 0 16 12" className="w-3.5 transition-transform duration-300 group-hover:translate-x-1" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+        <svg viewBox="0 0 16 12" className="h-2.5 w-3.5 transition-transform duration-300 group-hover:translate-x-1" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
           <path d="M0 6h14M9.5 1.5 14 6l-4.5 4.5" />
         </svg>
       </Link>

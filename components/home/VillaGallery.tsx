@@ -48,6 +48,10 @@ export default function VillaGallery() {
             key={villa.name}
             type="button"
             onClick={() => setActive(i)}
+            onMouseEnter={() => {
+              // Hovering a minimized photo pauses the automatic walk and opens it.
+              if (!selected) setActive(i);
+            }}
             aria-pressed={selected}
             aria-label={villa.name}
             className={`group relative overflow-hidden transition-[flex-grow,flex-basis,border-radius,opacity,transform,box-shadow] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none hover:-translate-y-0.5 hover:shadow-[0_16px_40px_rgba(29,33,37,0.12)] ${villa.tint} ${

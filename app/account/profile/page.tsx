@@ -26,7 +26,7 @@ export default function ProfilePage() {
       <h1 className="ac-h">Profile &amp; Settings</h1>
       <div className="who"><span className="ac-avatar">{full[0]}</span>
         <div><b>{full}</b><p className="muted small">{store.stays.length} {store.stays.length === 1 ? "booking" : "bookings"} • {saved.length} saved {saved.length === 1 ? "stay" : "stays"}</p></div></div>
-      <div className="ac-tabs underline" role="tablist">
+      <div className="ac-tabs tab-line" role="tablist">
         {TABS.map((t) => <button key={t} type="button" role="tab" aria-selected={tab === t} onClick={() => setTab(t)}>{t}</button>)}
       </div>
       {tab === "Personal information" && <Personal email={user.email} p={p} notify={notify} refresh={refresh} />}

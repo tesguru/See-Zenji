@@ -83,6 +83,7 @@
 .s-checks input { width: 18px; height: 18px; accent-color: var(--brand); flex: none; }
 .s-form label { display: flex; flex-direction: column; gap: 6px; }
 .s-form input, .s-form select { border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; background: #fff; width: 100%; min-height: 50px; }
+.s-form select { appearance: none; -webkit-appearance: none; padding-right: 40px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%236b747b' stroke-width='1.5'%3E%3Cpath d='m1 1.5 5 5 5-5'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; background-size: 12px 8px; }
 
 .s-footer { background: linear-gradient(#fff, #ddebf3); border-top: 1px solid var(--line); padding: 48px 64px 0; font-size: .88rem; overflow: hidden; }
 .s-footer .top { display: grid; grid-template-columns: 2.6fr repeat(4, 1fr); gap: 24px; padding-bottom: 56px; }

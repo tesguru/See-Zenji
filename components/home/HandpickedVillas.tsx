@@ -84,7 +84,7 @@ export default function HandpickedVillas() {
             <span aria-hidden="true" className="hidden h-[18px] w-px bg-slate-300 md:block" />
             <Link href="/search" className="flex shrink-0 items-center gap-2 text-sm md:text-base">
               See all
-              <svg viewBox="0 0 16 12" className="w-3.5 text-muted" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+              <svg viewBox="0 0 16 12" className="h-2.5 w-3.5 text-muted" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
                 <path d="M0 6h14M9.5 1.5 14 6l-4.5 4.5" />
               </svg>
             </Link>

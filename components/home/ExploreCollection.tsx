@@ -37,7 +37,7 @@ export default function ExploreCollection() {
           className="group flex shrink-0 items-center gap-2 text-sm transition-all duration-300 md:h-[52px] md:rounded-full md:bg-navy md:px-6 md:text-white md:hover:-translate-y-0.5 md:hover:bg-ink md:hover:shadow-[0_10px_24px_rgba(51,67,79,0.24)]"
         >
           Explore
-          <svg viewBox="0 0 16 12" className="w-3.5 text-muted transition-transform duration-300 group-hover:translate-x-1 md:text-current" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+          <svg viewBox="0 0 16 12" className="h-2.5 w-3.5 text-muted transition-transform duration-300 group-hover:translate-x-1 md:text-current" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
             <path d="M0 6h14M9.5 1.5 14 6l-4.5 4.5" />
           </svg>
         </Link>

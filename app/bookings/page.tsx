@@ -69,6 +69,7 @@ export default async function BookingPage({ searchParams }: Params) {
 
   return (
     <SearchDockProvider>
+      <div className="bg-white">
       <Navbar alwaysPill />
       {/* No hero search here. The bar only opens when the navbar pill is tapped. */}
       <SearchBar flush overlay />
@@ -116,6 +117,7 @@ export default async function BookingPage({ searchParams }: Params) {
 
       <MobileBookingBar price={villa.price} maxGuests={villa.guests} initialCheckIn={datesValid ? rawIn : undefined} initialCheckOut={datesValid ? rawOut : undefined} initialGuests={initialGuests} />
       <Footer />
+      </div>
     </SearchDockProvider>
   );
 }
